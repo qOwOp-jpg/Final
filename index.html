@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>The Oracle Is Lying</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="js/app.js" type="module"></script>
+</head>
+<body>
+  <div id="starfield" aria-hidden="true"></div>
+  <div id="corruption-effects" aria-hidden="true"></div>
+  <header class="masthead">
+    <button id="home" class="wordmark" type="button">The Oracle</button>
+    <div class="sound-controls">
+      <button id="audio" type="button" aria-pressed="false">Sound off</button>
+      <details id="settings" open>
+        <summary>Settings</summary>
+        <div class="settings-panel">
+          <label>Volume <input id="sound-volume" type="range" min="0" max="100" value="55"></label>
+          <button id="test-reset" type="button">Reset progress</button>
+        </div>
+      </details>
+    </div>
+  </header>
+  <main>
+    <section class="celestial" aria-label="Lunar observatory">
+      <h1 id="title" tabindex="-1">The Oracle Is Lying</h1>
+      <p id="subtitle">Three Rituals, One Fate.</p>
+      <p id="tarot-instructions" tabindex="-1" aria-live="polite"></p>
+      <p id="iching-instructions" tabindex="-1" aria-live="polite"></p>
+      <p id="omikuji-instructions" tabindex="-1" aria-live="polite"></p>
+      <div class="lunar-stage">
+        <div class="orbit">
+          <button id="moon" type="button" disabled aria-label="Open lunar archive">
+            <svg viewBox="0 0 200 200" aria-hidden="true">
+              <defs>
+                <clipPath id="lunar-disc"><circle cx="100" cy="100" r="100"/></clipPath>
+              </defs>
+              <g clip-path="url(#lunar-disc)">
+                <circle cx="100" cy="100" r="100" fill="#111525"/>
+                <image href="assets/img/full-moon-transparent.png" x="-2" y="-2" width="204" height="204"/>
+                <path id="shadow" fill="#111525"/>
+              </g>
+            </svg>
+          </button>
+          <nav id="ritual-paths" aria-label="Choose your ritual" hidden></nav>
+          <div id="tarot-table" hidden>
+            <div id="tarot-ring" role="group" aria-label="Tarot deck"></div>
+          </div>
+          <div id="iching-table" hidden></div>
+          <div id="omikuji-table" hidden></div>
+        </div>
+        <div id="tarot-spread" hidden>
+          <div id="tarot-slots" aria-label="Past, Present, and Future"></div>
+          <button id="tarot-draw" type="button" data-action="draw-card">Draw a card</button>
+        </div>
+      </div>
+      <p id="signal" aria-live="polite"></p>
+    </section>
+    <section id="view" aria-label="Divination" tabindex="-1"></section>
+    <aside id="debug" hidden></aside>
+  </main>
+  <footer class="lunar-footer">
+    <p id="lunar-date"></p>
+    <p class="lunar-credit">Moon data by <a href="https://sunrise-sunset.org/">Sunrise-Sunset.org</a></p>
+    <details class="site-credits"><summary>Credits and accessibility</summary>
+      <p>Sound credits are listed in the <a href="README.md#sound-credits">project README</a>. This site respects your device’s reduced-motion setting. The Overload can be skipped.</p>
+    </details>
+  </footer>
+  <dialog id="fate-declaration" aria-labelledby="fate-declaration-title">
+    <div class="tarot-stage">
+      <p class="tarot-stage-number"></p>
+      <p class="tarot-stage-echo" aria-hidden="true" hidden></p>
+      <h2 class="tarot-stage-line" id="fate-declaration-title"></h2>
+      <p class="tarot-stage-echo" hidden></p>
+      <form method="dialog"><button autofocus>Continue</button></form>
+    </div>
+  </dialog>
+  <dialog id="overload" aria-label="Oracle interruption">
+    <svg id="overload-moon" viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="100" fill="#111525"/>
+      <image href="assets/img/full-moon-transparent.png" x="-2" y="-2" width="204" height="204"/>
+      <path fill="#111525"/>
+    </svg>
+    <div id="overload-fragments" aria-hidden="true"></div>
+    <div id="overload-relics" aria-hidden="true"></div>
+    <p id="overload-message" role="status"></p>
+    <button id="overload-skip" type="button" autofocus>Skip animation</button>
+  </dialog>
+</body>
+</html>

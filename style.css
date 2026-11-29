@@ -1,0 +1,1181 @@
+@font-face {
+  font-family: Cinzel;
+  src: url("assets/font/cinzel-variable.ttf") format("truetype");
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("assets/font/cormorant-garamond-variable.ttf") format("truetype");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Serif JP";
+  src: url("assets/font/noto-serif-jp-site.ttf") format("truetype");
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Serif SC";
+  src: url("assets/font/noto-serif-sc-site.ttf") format("truetype");
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Share Tech Mono";
+  src: url("assets/font/share-tech-mono-regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --navy: #101522;
+  --blue: #253249;
+  --gold: #c5b48b;
+  --ivory: #e6dfcc;
+  --ink: #242030;
+  --rule: #c5b48b55;
+  --display-font: Cinzel, Georgia, serif;
+  --reading-font: "Cormorant Garamond", Georgia, serif;
+  --system-font: "Share Tech Mono", ui-monospace, Consolas, monospace;
+  font: 1rem/1.55 var(--reading-font);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: var(--ivory);
+  background-color: var(--navy);
+  background-image: radial-gradient(ellipse at center top, var(--blue), transparent 70%);
+}
+
+#starfield {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+#starfield span {
+  position: absolute;
+  --star-pull: calc(var(--lunar-pressure, 0) * .57);
+  left: var(--star-x);
+  top: var(--star-y);
+  left: calc(var(--star-x) * (1 - var(--star-pull)) + var(--lunar-x, 50%) * var(--star-pull));
+  top: calc(var(--star-y) * (1 - var(--star-pull)) + var(--lunar-y, 50%) * var(--star-pull));
+  width: var(--star-size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ivory);
+  opacity: var(--star-opacity);
+  animation: star-drift var(--star-period) ease-in-out var(--star-delay) infinite alternate;
+  transition: left 1.35s ease-out, top 1.35s ease-out;
+}
+#starfield .bright-star { animation-name: star-shine; }
+
+button, input, select { font: inherit; }
+button {
+  color: inherit;
+  background: #151c2bea;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: .6rem .95rem;
+  cursor: pointer;
+  transition: background .2s, border-color .2s, transform .2s;
+}
+button:hover:enabled {
+  background: var(--blue);
+  border-color: var(--gold);
+}
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+button:disabled { cursor: default; }
+h1, h2, h3, p { margin: 0 0 .75rem; }
+h1, h2, h3 {
+  font-family: var(--display-font);
+  line-height: 1.13;
+  font-weight: 500;
+}
+h1 {
+  font-size: clamp(2rem, 7vw, 4.5rem);
+  letter-spacing: -.025em;
+}
+h2 { font-size: clamp(1.65rem, 4vw, 2.2rem); }
+h3 { font-size: 1.35rem; }
+
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .8rem clamp(1rem, 5vw, 4rem);
+  border-bottom: 1px solid var(--rule);
+  background: #101522da;
+}
+.wordmark {
+  color: var(--gold);
+  border: 0;
+  background: transparent;
+  font-family: var(--display-font);
+  letter-spacing: .09em;
+}
+.sound-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .8rem;
+  justify-content: flex-end;
+  align-items: center;
+}
+.sound-controls label {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  font-size: .875rem;
+}
+.sound-controls input {
+  width: clamp(4.5rem, 9vw, 7rem);
+  accent-color: var(--gold);
+}
+#settings { position: relative; }
+#settings summary { cursor: pointer; }
+.settings-panel {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+@media (min-width: 768px) {
+  #settings summary { display: none; }
+}
+main {
+  flex: 1;
+  width: min(100% - 2rem, 58rem);
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 4rem) 0;
+}
+.celestial, #view { text-align: center; }
+#subtitle, #lunar-date, #signal { color: var(--gold); }
+.lunar-footer {
+  text-align: center;
+  padding: 1rem;
+  border-top: 1px solid var(--rule);
+}
+.lunar-footer p { margin: 0; }
+.lunar-credit {
+  color: var(--gold);
+  font-size: .875rem;
+}
+.lunar-credit a { color: inherit; }
+.site-credits {
+  margin: .75rem auto 0;
+  max-width: 38rem;
+  font-size: .95rem;
+}
+.site-credits summary {
+  cursor: pointer;
+  color: var(--gold);
+}
+.site-credits a { color: var(--gold); }
+#test-reset {
+  position: fixed;
+  z-index: 5;
+  bottom: max(.75rem, env(safe-area-inset-bottom));
+  left: max(.75rem, env(safe-area-inset-left));
+  min-height: 3rem;
+  padding: .55rem 1.05rem;
+  border-color: #ff8b92;
+  background: #b51e30;
+  color: #fff;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+#test-reset:hover { background: #d0293e; }
+#subtitle { letter-spacing: .12em; }
+#signal { min-height: 1.6em; }
+.orbit {
+  width: clamp(12rem, 58vw, 27.3rem);
+  aspect-ratio: 1;
+  margin: 1.35rem auto 1rem;
+  border: 1px solid var(--rule);
+  outline: 1px dashed var(--rule);
+  outline-offset: 7px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.lunar-stage {
+  position: relative;
+  display: flow-root;
+}
+.lunar-stage:has(.with-tarot) {
+  width: min(100%, 52rem);
+  margin-inline: auto;
+}
+.orbit.with-paths {
+  position: relative;
+  width: min(100%, 52rem);
+  border: 0;
+  outline: 0;
+  margin: .5rem auto;
+}
+.with-paths::before {
+  content: "";
+  position: absolute;
+  inset: 9%;
+  border: 1px dashed var(--rule);
+  border-radius: 50%;
+  pointer-events: none;
+}
+#moon {
+  width: 77%;
+  aspect-ratio: 1;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: 0 0 34px #c5b48b45;
+}
+.with-paths { --lunar-disc-width: 60%; }
+.with-paths #moon {
+  position: relative;
+  width: var(--lunar-disc-width);
+}
+#moon svg {
+  display: block;
+  width: 100%;
+  border-radius: inherit;
+}
+#view { margin: 1.3rem auto 0; }
+@property --orbit-angle {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+#ritual-paths {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  rotate: var(--orbit-angle);
+  animation: path-orbit 64s linear infinite;
+}
+#ritual-paths button {
+  --navigation-pull: calc(var(--lunar-pressure, 0) * .13);
+  position: absolute;
+  top: var(--path-y);
+  top: calc(var(--path-y) * (1 - var(--navigation-pull)) + 50% * var(--navigation-pull));
+  left: var(--path-x);
+  left: calc(var(--path-x) * (1 - var(--navigation-pull)) + 50% * var(--navigation-pull));
+  translate: -50% -50%;
+  rotate: calc(-1 * var(--orbit-angle));
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: .1rem;
+  width: 18%;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+  border-color: var(--gold);
+  background: radial-gradient(circle at 50% 30%, var(--blue), var(--navy) 76%);
+  box-shadow: 0 0 16px #c5b48b30;
+  font-size: clamp(.875rem, 2.7vw, 1.3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+#ritual-paths button:nth-child(1) {
+  --path-x: 50%;
+  --path-y: 9%;
+}
+#ritual-paths button:nth-child(2) {
+  --path-x: 85.507%;
+  --path-y: 70.5%;
+}
+#ritual-paths button:nth-child(3) {
+  --path-x: 14.493%;
+  --path-y: 70.5%;
+}
+#ritual-paths:has(button:focus-visible) { animation-play-state: paused; }
+.glyph {
+  color: var(--gold);
+  font-size: clamp(1.15rem, 4vw, 1.9rem);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  justify-content: center;
+  margin-top: 1rem;
+}
+.with-tarot::before { inset: 6.5%; }
+.with-iching::before, .with-omikuji::before { display: none; }
+#tarot-table, #tarot-ring {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#tarot-ring {
+  rotate: var(--orbit-angle);
+  animation: path-orbit 90s linear infinite;
+}
+#tarot-ring:has(button:focus-visible:enabled) { animation-play-state: paused; }
+#tarot-ring button {
+  position: absolute;
+  top: var(--card-y);
+  left: var(--card-x);
+  width: max(24px, 7.4%);
+  aspect-ratio: 2 / 3;
+  padding: 0;
+  translate: -50% -50%;
+  rotate: var(--card-bearing);
+  pointer-events: auto;
+  box-shadow: 0 0 12px #c5b48b30;
+}
+#tarot-ring button:disabled {
+  pointer-events: none;
+  opacity: .48;
+}
+#tarot-ring button:focus-visible:enabled {
+  z-index: 1;
+  scale: 1.12;
+}
+@media (hover: hover) {
+  :is(#ritual-paths, #tarot-ring):has(button:hover:enabled) { animation-play-state: paused; }
+  #tarot-ring button:hover:enabled {
+    z-index: 1;
+    scale: 1.12;
+  }
+}
+#tarot-ring img, .tarot-slot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: fill;
+  border-radius: inherit;
+}
+#tarot-spread:not([hidden]) {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  width: 46%;
+  pointer-events: none;
+}
+#tarot-slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4%;
+}
+#tarot-draw { display: none; }
+.tarot-position {
+  display: block;
+  margin-bottom: .35rem;
+  background: #101522de;
+  color: var(--ivory);
+  border-radius: .25rem;
+  font-size: clamp(.68rem, 2vw, 1.12rem);
+}
+.tarot-slot {
+  aspect-ratio: 2 / 3;
+  border: 1px dashed var(--gold);
+  border-radius: .25rem;
+  background: #101522a0;
+}
+.tarot-slot img.reversed { rotate: 180deg; }
+.tarot-traveler {
+  position: fixed;
+  z-index: 6;
+  pointer-events: none;
+}
+.tarot-traveler img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: .25rem;
+  backface-visibility: hidden;
+}
+#tarot-instructions { color: var(--gold); }
+#tarot-instructions:empty { display: none; }
+.tarot-stage {
+  margin-bottom: 1rem;
+  padding: .75rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.tarot-stage-number, .tarot-stage-echo {
+  font-family: var(--system-font);
+  font-size: .875rem;
+  text-transform: uppercase;
+}
+.tarot-stage-line {
+  color: var(--gold);
+  font-family: var(--reading-font);
+  font-weight: 700;
+}
+.tarot-stage[data-tarot-stage="4"] .tarot-stage-line { color: #e3a178; }
+.tarot-stage:is([data-tarot-stage="5"], [data-tarot-stage="6"]) .tarot-stage-line { color: #ff595e; }
+.tarot-stage-echo {
+  color: #cb7477;
+  margin: .25rem 0;
+}
+#fate-declaration {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 1.5rem;
+  border: 0;
+  color: var(--ivory);
+  background: #0b101a;
+  text-align: center;
+}
+#fate-declaration[open] {
+  display: grid;
+  place-items: center;
+}
+#fate-declaration .tarot-stage {
+  max-width: 52rem;
+  margin: 0;
+  border: 0;
+}
+#fate-declaration .tarot-stage-number { margin-bottom: 1.6rem; }
+#fate-declaration .tarot-stage-line { font-size: clamp(1.65rem, 5vw, 3.1rem); }
+#fate-declaration form { margin-top: 2rem; }
+body[data-overload] { overflow: hidden; }
+body[data-overload] > :is(header, main, footer, #test-reset, #starfield, #corruption-effects, .tarot-traveler) { visibility: hidden; }
+body[data-overload] > :is(main, #starfield) * { animation-play-state: paused !important; }
+#overload {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  color: var(--ivory);
+  background: #101522;
+  isolation: isolate;
+  transition: background-color 1s;
+}
+#overload::backdrop { background: #080a11; }
+#overload[data-phase="interruption"] { animation: overload-dim 2s forwards; }
+#overload:is([data-phase="invasion"], [data-phase="escalation"]) { background: #080a11; }
+#overload[data-phase="overload"] { background: #100608; }
+#overload:is([data-phase="collapse"], [data-phase="silence"]) { background: #000; }
+#overload-moon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(76vw, 66vh, 31.2rem);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  opacity: .5;
+  box-shadow: 0 0 42px #80344365;
+  filter: sepia(.6) saturate(1.8) hue-rotate(310deg);
+  transition: opacity 1s, filter 1s;
+}
+#overload[data-phase="overload"] #overload-moon { filter: sepia(1) saturate(3.2) hue-rotate(308deg); }
+#overload:is([data-phase="collapse"], [data-phase="silence"]) #overload-moon { opacity: 0; }
+#overload-fragments {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+#overload-relics {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#overload-relics > * {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  max-height: 6.5rem;
+  max-width: min(14vw, 5rem);
+  color: #e9b88a;
+  font: 700 clamp(1.3rem, 6vw, 3.4rem)/1 var(--system-font);
+  opacity: 0;
+  animation: collapse-relic 1.45s cubic-bezier(.22,.45,.65,1) var(--relic-delay) both;
+}
+@keyframes collapse-relic {
+  0% {
+    transform: translate(calc(-50% + var(--relic-x)), calc(-50% + var(--relic-y))) rotate(var(--relic-angle));
+    opacity: 0;
+  }
+  24% { opacity: .82; }
+  100% {
+    transform: translate(-50%, -50%) rotate(-30deg) scale(.04);
+    opacity: 0;
+  }
+}
+.overload-fragment {
+  position: absolute;
+  max-width: 86vw;
+  color: var(--gold);
+  font-size: clamp(.65rem, var(--fragment-size), 9vw);
+  font-weight: 700;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  opacity: var(--fragment-alpha);
+  transform: translate(-50%, -50%) rotate(var(--fragment-angle));
+  animation: overload-drift var(--fragment-duration) ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.overload-fragment.system-fragment { font-family: var(--system-font); }
+.overload-fragment.red-fragment { color: #f06a6e; }
+.overload-fragment.echo-fragment { text-shadow: 3px 2px #c5b48b55; }
+.overload-fragment.glitch-fragment {
+  clip-path: polygon(0 0, 100% 0, 100% 44%, 98% 47%, 100% 53%, 100% 100%, 0 100%);
+  text-shadow: -2px 0 #7b222d, 2px 0 #476273;
+}
+#overload[data-phase="collapse"] .overload-fragment {
+  top: 50% !important;
+  left: 50% !important;
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(var(--fragment-angle)) scale(.06, .25);
+  animation: none;
+  transition: top .9s, left .9s, opacity .9s, transform .9s;
+}
+#overload-message {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(90%, 48rem);
+  translate: -50% -50%;
+  margin: 0;
+  color: var(--gold);
+  font: 700 clamp(1.45rem, 5vw, 3.4rem)/1.14 var(--display-font);
+  text-align: center;
+  text-shadow: 0 3px 16px #000;
+  transition: opacity .65s;
+}
+#overload:is([data-phase="escalation"], [data-phase="overload"], [data-phase="collapse"]) #overload-message { opacity: 0; }
+#overload[data-phase="silence"] #overload-message { color: var(--ivory); }
+#overload-skip {
+  position: absolute;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 8;
+}
+@keyframes overload-dim { from { background-color: #202b40; } to { background-color: #080a11; } }
+@keyframes overload-drift {
+  to { transform: translate(calc(-50% + var(--fragment-drift)), -56%) rotate(var(--fragment-angle)); }
+}
+.tarot-meanings {
+  max-width: 29rem;
+  margin: 1rem auto 0;
+  text-align: left;
+}
+.tarot-meanings dt {
+  color: var(--gold);
+  font-weight: 700;
+}
+.tarot-meanings dd { margin: .2rem 0 .8rem; }
+.result, #debug {
+  border: 1px solid var(--rule);
+  background: #151b2beb;
+  padding: 1rem;
+  margin: 1rem auto;
+  max-width: 38rem;
+}
+.echo, .coin-total { color: var(--gold); }
+.coin-total { margin-top: .5rem; }
+#iching-instructions { color: var(--gold); }
+#iching-instructions:empty { display: none; }
+#iching-table:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.bagua {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: var(--lunar-disc-width);
+  aspect-ratio: 1;
+  border: 1px solid #c5b48ba0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.trigrams {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+.trigrams span {
+  position: absolute;
+  top: var(--trigram-y);
+  left: var(--trigram-x);
+  translate: -50% -50%;
+  color: #fff0bd;
+  -webkit-text-stroke: 2px #05070b;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 3px #000, 0 0 7px #000, 0 0 13px #000;
+  font-size: clamp(.95rem, 3.2vw, 2rem);
+  line-height: 1;
+}
+.lines {
+  display: grid;
+  gap: clamp(2px, .65vw, .55rem);
+  width: 43%;
+}
+.line {
+  height: clamp(3px, .8vw, .65rem);
+  background: #fff0bd;
+  border-radius: 2px;
+  filter: drop-shadow(0 1px 1px #000) drop-shadow(0 0 3px #000) drop-shadow(0 0 7px #000);
+}
+.line.yin { background: linear-gradient(90deg, #fff0bd 43%, transparent 43% 57%, #fff0bd 57%); }
+.line.empty {
+  background: #10152272;
+  box-shadow: inset 0 0 0 1px #e6dfcc50;
+}
+.line.changing {
+  outline: 1px dashed var(--ivory);
+  outline-offset: 1px;
+}
+.coins {
+  position: absolute;
+  top: calc(50% + var(--lunar-disc-width) / 2 + .4rem);
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  justify-content: center;
+  gap: clamp(.2rem, .8vw, .65rem);
+}
+.iching-coin {
+  width: clamp(2.125rem, 8vw, 4.5rem);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  perspective: 20rem;
+  pointer-events: auto;
+}
+.iching-coin:hover:enabled {
+  background: transparent;
+  transform: scale(1.09);
+}
+.coin-disc {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  transform: rotateY(var(--coin-start));
+  transform-style: preserve-3d;
+}
+.coin-disc img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  filter: drop-shadow(0 2px 3px #000a);
+}
+.coin-disc .coin-back { transform: rotateY(180deg); }
+.casting .coin-disc {
+  animation: coin-flip var(--coin-duration) ease-in-out var(--coin-delay) both;
+}
+@keyframes coin-flip {
+  from {
+    transform: rotateY(var(--coin-start));
+    translate: 0 0;
+  }
+  50% { translate: 0 -.7rem; }
+  to {
+    transform: rotateY(var(--coin-end));
+    translate: 0 0;
+  }
+}
+#omikuji-instructions { color: var(--gold); }
+#omikuji-instructions:empty { display: none; }
+#omikuji-table:not([hidden]) {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: var(--lunar-disc-width);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.omikuji-box {
+  width: 56%;
+  height: 75%;
+  transform: translateY(var(--shake-offset, 0px)) rotate(var(--shake-angle, 0deg));
+  transition: transform .2s ease-out;
+}
+.omikuji-box img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 4px #020307) drop-shadow(0 9px 12px #020307e6);
+}
+.box-relics {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: lunar-circuit 22s linear infinite;
+}
+.box-relics span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(1.2rem, 4vw, 2.3rem);
+  height: 43%;
+  text-align: center;
+  transform-origin: 50% 0;
+  transform: translateX(-50%) rotate(var(--relic-orbit));
+  color: #c99d70;
+  text-shadow: 0 2px 5px #000;
+  opacity: .75;
+  align-content: end;
+}
+.box-relics img {
+  display: block;
+  width: 100%;
+  margin-top: auto;
+  rotate: 12deg;
+}
+.omikuji-box[data-drag-box] {
+  padding: 0;
+  border: 0;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  pointer-events: auto;
+}
+.omikuji-box[data-drag-box], .omikuji-box[data-drag-box]:hover:enabled { background: transparent; }
+.omikuji-box.dragging {
+  cursor: grabbing;
+  transition-duration: 55ms;
+}
+.omikuji-draw {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+  animation: arrive .3s ease-out;
+}
+.omikuji-draw:hover:enabled {
+  background: transparent;
+  transform: scale(1.05);
+}
+.paper {
+  width: min(100%, 13.75rem);
+  margin: 0 auto;
+  padding: .95rem 1rem 1rem;
+  border: 1px solid #a79875;
+  background: #e1d7bc;
+  color: #29251f;
+  font: 600 1.0625rem/1.3 var(--reading-font);
+  animation: unfold .35s ease-out;
+}
+.paper p, .paper h3 { margin: 0; }
+.paper-number {
+  font-size: .875rem;
+  padding: 0 0 1.25rem;
+}
+.paper-rank, .paper-verse, .paper-reading { border-top: 1px solid #a79875; }
+.paper-rank {
+  display: grid;
+  gap: .65rem;
+  padding: 1.3rem 0 1.2rem;
+  font-size: 1rem;
+  font-family: var(--reading-font);
+  line-height: 1.3;
+  color: #5a5549;
+}
+.paper-rank-character {
+  color: #8b1826;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+.paper-verse {
+  display: grid;
+  gap: 1.9rem;
+  padding: 1.45rem 0;
+}
+.paper-reading {
+  padding-top: 1.2rem;
+  text-align: left;
+}
+.fortune-details {
+  width: min(100%, 24rem);
+  margin: .85rem auto;
+}
+.fortune-details summary {
+  cursor: pointer;
+  color: var(--gold);
+}
+.fortune-details p { margin: .65rem 0; }
+.fortune-details dl {
+  display: grid;
+  gap: .35rem;
+  grid-template-columns: auto 1fr;
+  text-align: left;
+}
+.fortune-details dt { font-weight: bold; }
+.fortune-details dd { margin: 0; }
+pre {
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--gold);
+}
+#debug label {
+  display: block;
+  margin: .5rem 0;
+}
+
+body:is([data-stage="4"], [data-stage="5"], [data-stage="6"]) { --rule: #b95d68a0; }
+body:is([data-stage="4"], [data-stage="5"]) #moon svg { filter: sepia(1) saturate(2.7) hue-rotate(310deg); }
+body[data-stage="5"] #moon { box-shadow: 0 0 36px #bd2d41a0; }
+body[data-stage="5"] .result { transform: rotate(-.4deg); }
+body[data-stage="6"] #moon { box-shadow: 0 0 23px #bd2d4190; }
+body[data-stage="6"] :is(#title, #view, #view h2), pre { font-family: var(--system-font); }
+body[data-stage="6"] #starfield { visibility: hidden; }
+body[data-stage="5"] #moon svg { filter: sepia(1) saturate(5.5) hue-rotate(315deg) contrast(1.25) brightness(.8); }
+body[data-stage="5"] .with-paths::before {
+  transform: scale(.86, .74) rotate(-8deg);
+  border-style: dashed;
+}
+body[data-stage="5"] #tarot-ring button {
+  --card-pull: calc(var(--lunar-pressure, 0) * .19);
+  top: calc(var(--card-y) * (1 - var(--card-pull)) + 50% * var(--card-pull));
+  left: calc(var(--card-x) * (1 - var(--card-pull)) + 50% * var(--card-pull));
+}
+body[data-stage="2"][data-anomaly="lunar-echo"] #tarot-ring button:nth-child(5n) img { animation: radial-slip .7s ease-in-out; }
+body[data-stage="3"] #tarot-ring button:nth-child(5n) img { animation: radial-slip 4s ease-in-out var(--card-delay) infinite; }
+body[data-stage="4"] #tarot-ring button:nth-child(4n) img { animation: radial-reverse 7s linear var(--card-delay) infinite reverse; }
+body[data-stage="5"] #tarot-ring button:nth-child(3n) img { animation: radial-reverse 4.5s linear var(--card-delay) infinite alternate; }
+@keyframes radial-slip { 0%, 75%, 100% { rotate: 0deg; } 88% { rotate: -19deg; } }
+@keyframes radial-reverse { from { rotate: 0deg; } to { rotate: 360deg; } }
+body[data-stage="5"] #iching-table .coins { top: calc(50% + var(--lunar-disc-width) * .43); }
+body[data-stage="5"] :is(#ritual-paths button, #view .actions button) { font-family: var(--system-font); }
+
+#corruption-effects {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 4;
+  pointer-events: none;
+}
+.lunar-particles {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: calc(var(--lunar-pressure, 0) * .75);
+  animation: lunar-circuit 29s linear infinite;
+}
+.lunar-particles i {
+  position: absolute;
+  width: 3px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #dfa278;
+  box-shadow: 0 0 7px #dc4548;
+  transform: rotate(var(--particle-angle)) translateX(var(--particle-radius));
+  animation: lunar-particle 4s ease-in-out var(--particle-delay) infinite alternate;
+}
+.anomaly-object, .residual-object {
+  position: absolute;
+  display: grid;
+  gap: .2rem;
+  justify-items: center;
+  align-content: center;
+  width: max-content;
+  max-width: min(80vw, 30rem);
+  translate: -50% -50%;
+  color: #ffe1a9;
+  font: 700 clamp(1rem, 3vw, 1.65rem)/1.15 var(--system-font);
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 2px 4px #030509, 2px 1px #681c26;
+}
+.anomaly-object { animation: anomaly-apparition var(--anomaly-duration, 1s) ease-in-out both; }
+.anomaly-object img, .residual-object img {
+  max-width: clamp(2rem, 9vw, 5.5rem);
+  max-height: 7rem;
+  object-fit: contain;
+}
+.anomaly-paper {
+  padding: .5rem .8rem;
+  background: #e1d7bc;
+  color: #572026;
+  text-shadow: none;
+}
+.anomaly-stick {
+  min-height: 5rem;
+  padding: .45rem;
+  background: #70422b;
+  color: #ffdfac;
+  writing-mode: vertical-rl;
+}
+.anomaly-object.anomaly-copy { animation: anomaly-echo var(--anomaly-duration, 1s) ease-in-out var(--echo-delay) both; }
+.residual-object { animation: anomaly-echo 2.15s ease-out both; }
+.anomaly-group[data-kind="false-reset"] .anomaly-object { animation-name: anomaly-rewind; }
+.anomaly-group[data-kind="fate-correction"] .anomaly-object img { animation: anomaly-correct .65s linear both; }
+.anomaly-group:is([data-kind="prediction"], [data-kind="autonomy"], [data-kind="fate-correction"]) .anomaly-object {
+  padding: .5rem .8rem; background: #101522ed; border: 1px solid #936268;
+}
+.possessed-target :is(img, .coin-disc) { animation: possessed-surface .85s ease-in-out; }
+.possessed-target .coin-disc { animation: correction-mask .66s ease-in-out; }
+body[data-anomaly]:is([data-stage="3"], [data-stage="4"], [data-stage="5"]) #moon::before,
+body[data-anomaly]:is([data-stage="3"], [data-stage="4"], [data-stage="5"]) #moon::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  border-radius: 50%;
+  background: center / cover no-repeat url("assets/img/full-moon-transparent.png");
+  pointer-events: none;
+  opacity: 0;
+  animation: lunar-slice .68s ease-out;
+}
+body[data-anomaly] #moon::before {
+  clip-path: inset(26% 0 66%);
+  --slice-x: 9px;
+}
+body[data-anomaly] #moon::after {
+  clip-path: inset(64% 0 30%);
+  --slice-x: -11px;
+}
+body[data-anomaly="lunar-echo"] #moon svg { animation: moon-dislocation .76s ease-in-out; }
+body[data-anomaly]:is([data-stage="3"], [data-stage="4"], [data-stage="5"]) #title {
+  text-shadow: 2px 0 #821f32, -2px 0 #41677c;
+  animation: title-dislocation .52s ease-in-out;
+}
+body[data-anomaly="coin-possession"] #iching-table .trigrams { animation: lunar-circuit 1.1s ease-out reverse; }
+body[data-anomaly="autonomy"] #tarot-ring { animation-play-state: paused; }
+body[data-anomaly="autonomy"] .omikuji-box:not(.dragging) { animation: title-dislocation .55s ease-in-out; }
+body[data-stage="4"][data-anomaly="lunar-echo"] .omikuji-box:not(.dragging) { animation: title-dislocation .55s ease-in-out; }
+body[data-anomaly="fate-correction"] #moon svg { animation: moon-dislocation .68s ease-out; }
+body[data-anomaly="box-possession"] .omikuji-box img { filter: contrast(1.2) saturate(.45) drop-shadow(4px 0 #982b43); }
+@keyframes lunar-circuit { to { rotate: 360deg; } }
+@keyframes lunar-particle { to { opacity: .3; } }
+@keyframes anomaly-apparition {
+  0% {
+    opacity: 0;
+    scale: .88;
+  }
+  18%, 64% {
+    opacity: .92;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: .82;
+  }
+}
+@keyframes anomaly-echo {
+  0%, 100% { opacity: 0; }
+  22% { opacity: .6; }
+  100% { transform: translate(var(--echo-x, 0px), var(--echo-y, 0px)) scale(.14); }
+}
+@keyframes anomaly-rewind {
+  0% {
+    opacity: .95;
+    transform: scaleY(1);
+  }
+  60% {
+    opacity: .55;
+    transform: translate(var(--echo-x, 0px), var(--echo-y, 0px)) scaleY(.12) rotate(-12deg);
+  }
+  100% { opacity: 0; }
+}
+@keyframes anomaly-correct { to { transform: rotateY(180deg); } }
+@keyframes correction-mask {
+  28%, 58% { opacity: .18; }
+}
+@keyframes possessed-surface {
+  25%, 54% {
+    filter: grayscale(.85) contrast(1.35);
+    opacity: .4;
+  }
+}
+@keyframes lunar-slice {
+  25%, 50% {
+    transform: translateX(var(--slice-x));
+    opacity: .48;
+  }
+}
+@keyframes moon-dislocation {
+  20%, 43% {
+    opacity: .86;
+    transform: translateX(2px) scale(.985);
+  }
+  65% {
+    opacity: .98;
+    transform: translateX(-1px);
+  }
+}
+@keyframes title-dislocation {
+  30% {
+    transform: translateX(3px) skewX(-3deg);
+    clip-path: inset(0 0 8%);
+  }
+  60% {
+    transform: translateX(-2px);
+    clip-path: inset(6% 0 0);
+  }
+}
+
+:lang(ja) { font-family: "Noto Serif JP", var(--reading-font); }
+:is(:lang(zh), :lang(zh-Hant)) { font-family: "Noto Serif SC", "Noto Serif JP", var(--reading-font); }
+
+@keyframes arrive { from { opacity: .3; transform: translateY(9px); } }
+@keyframes unfold { from { opacity: .3; transform: scaleY(.55); } }
+@keyframes path-orbit { from { --orbit-angle: 0deg; } to { --orbit-angle: 360deg; } }
+@keyframes star-drift { to { transform: translate(var(--star-drift), -3px); opacity: calc(var(--star-opacity) * .68); } }
+@keyframes star-shine {
+  0%, 100% { opacity: .04; }
+  50% {
+    transform: translate(var(--star-drift), -3px);
+    opacity: .95;
+    box-shadow: 0 0 10px 2px #e6dfcc70;
+  }
+}
+
+@media (max-width: 767px) {
+  .masthead {
+    gap: .4rem;
+    padding: max(.35rem, env(safe-area-inset-top)) max(.55rem, env(safe-area-inset-right)) .35rem max(.55rem, env(safe-area-inset-left));
+  }
+  .masthead :is(button, summary) {
+    min-height: 44px;
+    padding: .45rem .55rem;
+    font-size: .94rem;
+  }
+  .sound-controls {
+    flex-wrap: nowrap;
+    gap: .2rem;
+  }
+  #settings summary {
+    display: grid;
+    align-items: center;
+  }
+  .settings-panel {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 9;
+    display: grid;
+    width: 12rem;
+    padding: .7rem;
+    border: 1px solid var(--rule);
+    background: var(--navy);
+  }
+  .settings-panel label { justify-content: space-between; }
+  #test-reset {
+    position: static;
+    font-size: 1rem;
+  }
+  main {
+    width: min(100% - max(.65rem, env(safe-area-inset-left)) - max(.65rem, env(safe-area-inset-right)), 38rem);
+    padding: 1rem 0;
+  }
+  h1 {
+    font-size: clamp(1.7rem, 7vw, 3.1rem);
+    text-wrap: balance;
+  }
+  h2 { font-size: clamp(1.45rem, 5vw, 2rem); }
+  #subtitle {
+    font-size: .95rem;
+    letter-spacing: .07em;
+  }
+  #signal { min-height: 0; }
+  #signal:empty { display: none; }
+  #view {
+    margin-top: .65rem;
+    overflow-wrap: anywhere;
+  }
+  #debug :is(input, select) { max-width: 100%; }
+  .orbit.with-paths, .lunar-stage:has(.with-tarot) { width: min(100%, 35rem, 76svh); }
+  .lunar-stage .orbit.with-tarot { width: 100%; }
+  #moon { box-shadow: 0 0 18px #c5b48b38; }
+  #ritual-paths button {
+    width: max(44px, 18%);
+    font-size: clamp(.8rem, 2.75vw, 1.15rem);
+    box-shadow: 0 0 9px #c5b48b30;
+  }
+  #tarot-ring button { box-shadow: 0 0 5px #c5b48b30; }
+  #tarot-spread:not([hidden]) {
+    position: static;
+    translate: none;
+    width: min(80%, 21rem);
+    margin: .65rem auto 0;
+    pointer-events: auto;
+  }
+  #tarot-draw:not([hidden]) {
+    display: inline-block;
+    margin-top: .6rem;
+    min-height: 44px;
+  }
+  .tarot-position {
+    margin-bottom: .2rem;
+    font-size: .92rem;
+  }
+  .coins { top: calc(50% + var(--lunar-disc-width) / 2 + .25rem); }
+  .iching-coin {
+    width: clamp(44px, 10vw, 62px);
+    flex: none;
+  }
+  .trigrams span {
+    font-size: clamp(1rem, 4.5vw, 1.55rem);
+    text-shadow: 0 2px 3px #000, 0 0 5px #000;
+  }
+  .line { filter: drop-shadow(0 1px 2px #000) drop-shadow(0 0 3px #000); }
+  .omikuji-box img { filter: drop-shadow(0 4px 4px #020307); }
+  .result { padding: .8rem; }
+  .lunar-footer { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+  .site-credits p { font-size: .9rem; }
+  .lunar-particles i { box-shadow: 0 0 4px #dc4548; }
+  .fortune-details dl { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 379px) {
+  #subtitle { display: none; }
+  .masthead .wordmark { letter-spacing: .025em; }
+  #ritual-paths button { gap: 0; }
+  #tarot-spread:not([hidden]) { width: 86%; }
+  .tarot-position { font-size: .82rem; }
+}
+
+@media (pointer: coarse) {
+  #ritual-paths { animation-duration: 100s; }
+  #tarot-ring { animation-duration: 125s; }
+  :is(#ritual-paths, #tarot-ring):has(button:active) { animation-play-state: paused; }
+  :is(#ritual-paths button, #tarot-ring button, #tarot-draw, .iching-coin, .omikuji-draw) { touch-action: manipulation; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .anomaly-copy, .residual-object, .lunar-particles { display: none; }
+  body[data-anomaly] #title { text-shadow: none; }
+}
