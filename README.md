@@ -8,13 +8,13 @@
 - **I Ching** — Cast three coins six times to build a hexagram.
 - **Omikuji** — Shake a fortune box and draw a numbered slip.
 
-The site saves the daily fortune and reading progress in the browser. Repeated readings uncover new dialogue, visual changes, and a hidden ending. A new local date starts a new fortune
+The site saves the daily fortune and reading progress in the browser. Repeated readings uncover new dialogue, visual changes, and a hidden ending. A new local date starts a new fortune.
 
 ## Assignment features
 
 | Requirement                                               | Implementation                                                                                |
 | --------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| 4–6 interface states                                     | Six narrative stages, with an Overload transition.                                            |
+| 4–6 interface states                                     | Six ritual interface states (the opening and five escalation stages), followed by the Overload transition into the final archive. |
 | At least 3 dynamic behaviors                              | Daily fortune assignment, changing lunar phases, and corruption driven by completed readings. |
 | At least 2 unconventional navigation or reveal mechanisms | Circular lunar navigation and a hidden lunar archive.                                         |
 | At least 2 animations or transitions                      | Orbiting Tarot cards, coin casts, fortune-box shaking, and lunar collapse.                    |
@@ -46,4 +46,4 @@ The Freesound releases below use [CC0 1.0](https://creativecommons.org/publicdom
 ### Fonts and data
 
 - **Cinzel**, **Cormorant Garamond**, **Noto Serif JP and SC** (subset for the site), and **Share Tech Mono**. Each family’s [SIL Open Font License](https://openfontlicense.org/open-font-license-official-text/) is included under [assets/font](assets/font).
-- Daily lunar phase and illumination data. [Sunrise-Sunset.org API](https://sunrise-sunset.org/api)
+- Daily lunar phase and illumination data. The site displays a labeled local phase estimate while the request loads or if it fails. [Sunrise-Sunset.org API](https://sunrise-sunset.org/api)
