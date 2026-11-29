@@ -16,7 +16,6 @@ const methods = {
   iching: ['I Ching', 'Cast three coins to build a six-line hexagram.', '☷'],
   omikuji: ['Omikuji', 'Shake the box and draw a numbered fortune.', '御'],
 };
-const SHOW_RESET_BUTTON = true;
 const lunarTitles = [
   'The Lunar Oracle', 'The Lunar Oracle', 'The Lunar Oracle', 'The Oracle',
   'The Oracle Is...', 'The Oracle Is Lying', 'Oracle Internal System',
@@ -40,6 +39,7 @@ const orbit = paths.parentElement;
 const audio = document.querySelector('#audio');
 const volume = document.querySelector('#sound-volume');
 const settingsMenu = document.querySelector('#settings');
+const resetPrompt = document.querySelector('#reset-code');
 const compactLayout = matchMedia('(max-width: 767px)');
 
 function updateSettingsMenu() {
@@ -79,12 +79,13 @@ let ritual;
 let castTimer;
 let ritualMotion;
 let audioUnlocked = false;
+const garbledPassages = new Map();
 const fate = () => fates.find(entry => entry.id === day.fateId);
 const corruption = createCorruption({
   layer: document.querySelector('#corruption-effects'),
   moon: document.querySelector('#moon'),
   play: playEffect,
-  blocked: () => overload.active,
+  blocked: () => overload.active || resetPrompt.open,
   automatic(method) {
     const selector = {
       tarot: '#tarot-ring [data-pick]:enabled',
@@ -107,6 +108,7 @@ function persist() {
 
 function resetProgress() {
   refreshDay();
+  garbledPassages.clear();
   overload.stop();
   corruption.stop();
   setOverloadAudio(null);
@@ -121,6 +123,7 @@ function refreshDay() {
   const currentDay = getDay();
   if (currentDay === day) return false;
   day = currentDay;
+  garbledPassages.clear();
   overload.stop();
   setOverloadAudio(null);
   open('home');
@@ -130,12 +133,22 @@ function refreshDay() {
 // Scramble a few words in the oracle's late-stage dialogue.
 function garbleText(element) {
   if (!element || day.corruptionLevel < 3) return;
-  const parts = element.textContent.split(/([a-z]{4,})/i);
-  const candidates = parts.filter((_, index) => index % 2);
-  if (!candidates.length) return;
-  const selected = new Set([Math.floor(Math.random() * candidates.length) * 2 + 1]);
-  if (candidates.length > 3) selected.add(Math.floor(Math.random() * candidates.length) * 2 + 1);
-  const glyphs = '#%&?+~=';
+  const original = element.textContent;
+  const parts = original.split(/([a-z]{4,})/i);
+  const key = `${day.corruptionLevel}:${original}`;
+  if (!garbledPassages.has(key)) {
+    const candidates = [...parts.keys()].filter(index => index % 2);
+    const selected = new Map();
+    const count = Math.min(candidates.length, day.corruptionLevel - 2);
+    const glyphs = '#%&?+~=';
+    for (let remaining = count; remaining > 0; remaining--) {
+      const [index] = candidates.splice(Math.floor(Math.random() * candidates.length), 1);
+      selected.set(index, parts[index].replace(/./g, () => glyphs[Math.floor(Math.random() * glyphs.length)]));
+    }
+    garbledPassages.set(key, selected);
+  }
+  const selected = garbledPassages.get(key);
+  if (!selected.size) return;
 
   element.replaceChildren(...parts.map((part, index) => {
     if (!selected.has(index)) return part;
@@ -147,9 +160,15 @@ function garbleText(element) {
     const garbled = document.createElement('span');
     garbled.className = 'garbled-glyphs';
     garbled.setAttribute('aria-hidden', 'true');
-    garbled.textContent = part.replace(/./g, () => glyphs[Math.floor(Math.random() * glyphs.length)]);
+    garbled.textContent = selected.get(index);
     word.append(clear, garbled);
-    word.addEventListener('click', () => word.focus());
+    function reveal() {
+      selected.delete(index);
+      word.classList.add('is-revealed');
+    }
+    word.addEventListener('pointerenter', reveal, { once: true });
+    word.addEventListener('focus', reveal, { once: true });
+    word.addEventListener('click', reveal, { once: true });
     return word;
   }));
 }
@@ -334,9 +353,10 @@ function render() {
   if (tarot) renderTarotTable(tarotTable, tarotSpread, ritual, day.corruptionLevel);
   if (iching) renderIChingTable(ichingTable, ritual);
   if (omikuji) renderOmikujiTable(omikujiTable, ritual, day.corruptionLevel);
-  const returnLabel = day.corruptionLevel >= 5 ? 'FATE' : day.corruptionLevel === 4 ? 'Ask again' : 'Return';
+  const returnLabel = day.corruptionLevel === 4 ? 'Ask again' : 'Return';
   const nav = `<button data-open="home">${returnLabel}</button>`;
-  view.innerHTML = `<h2>${name}</h2>${content}<div class="actions">${nav}</div>`;
+  const retry = day.corruptionLevel === 5 && ritual.complete ? '<button data-open="retry">FATE</button>' : '';
+  view.innerHTML = `<h2>${name}</h2>${content}<div class="actions">${retry}${nav}</div>`;
   garbleText(view.querySelector('.oracle-response'));
 }
 
@@ -480,7 +500,7 @@ document.querySelector('main').addEventListener('click', event => {
     if (day.corruptionLevel === 5) startOverload();
   } else if (destination) {
     const repeat = day.corruptionLevel >= 4 && ritual.complete && methods[scene] && destination === 'home';
-    if (repeat && day.corruptionLevel === 5) {
+    if (destination === 'retry') {
       open(scene);
       corruption.emit('retry');
     } else {
@@ -569,13 +589,67 @@ document.querySelector('main').addEventListener('click', event => {
   }
 });
 
-// Home, reset, and sound controls
-document.querySelector('#home').addEventListener('click', () => {
-  open('home');
-});
+// Unlock and toggle the reset control from the wordmark.
+const wordmark = document.querySelector('#home');
 const resetButton = document.querySelector('#test-reset');
-resetButton.hidden = !SHOW_RESET_BUTTON;
-resetButton.addEventListener('click', resetProgress);
+const resetInput = document.querySelector('#reset-keys');
+const resetStatus = document.querySelector('#reset-code-status');
+const resetCode = '↑↑↓↓←→←→BABA';
+const arrowKeys = new Map([
+  ['ArrowUp', '↑'], ['ArrowDown', '↓'], ['ArrowLeft', '←'], ['ArrowRight', '→'],
+]);
+
+function updateResetControl() {
+  resetButton.hidden = profile.resetControl !== true;
+  if (!resetButton.hidden) settingsMenu.open = true;
+  if (typeof profile.resetControl === 'boolean') {
+    wordmark.removeAttribute('aria-haspopup');
+    wordmark.setAttribute('aria-controls', resetButton.id);
+    wordmark.setAttribute('aria-pressed', String(profile.resetControl));
+  }
+}
+
+function setResetControl(visible) {
+  profile.resetControl = visible;
+  updateResetControl();
+  save();
+}
+
+wordmark.addEventListener('click', () => {
+  if (typeof profile.resetControl === 'boolean') {
+    setResetControl(!profile.resetControl);
+    return;
+  }
+  resetInput.value = '';
+  resetStatus.textContent = '';
+  resetPrompt.showModal();
+});
+resetInput.addEventListener('keydown', event => {
+  if (event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+  if (event.key === 'Backspace') {
+    event.preventDefault();
+    resetInput.value = resetInput.value.slice(0, -1);
+    return;
+  }
+  const symbol = arrowKeys.get(event.key) ?? (/^[a-z]$/i.test(event.key) ? event.key.toUpperCase() : '');
+  if (!symbol) return;
+  event.preventDefault();
+  resetStatus.textContent = '';
+  resetInput.value += symbol;
+  if (resetInput.value === resetCode) {
+    setResetControl(true);
+    resetPrompt.close();
+  } else if (resetInput.value.length >= resetCode.length) {
+    resetStatus.textContent = 'Code not recognized. Try again.';
+    resetInput.value = '';
+  }
+});
+updateResetControl();
+resetButton.addEventListener('click', () => {
+  if (profile.resetControl === true) resetProgress();
+});
+
+// Sound controls
 audio.addEventListener('click', async () => {
   audioUnlocked = true;
   const requested = !profile.sound;

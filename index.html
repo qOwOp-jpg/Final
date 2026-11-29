@@ -11,14 +11,14 @@
   <div id="starfield" aria-hidden="true"></div>
   <div id="corruption-effects" aria-hidden="true"></div>
   <header class="masthead">
-    <button id="home" class="wordmark" type="button" aria-label="Return to the lunar observatory">The Lunar Oracle</button>
+    <button id="home" class="wordmark" type="button" aria-haspopup="dialog" aria-controls="reset-code">The Lunar Oracle</button>
     <div class="sound-controls">
       <button id="audio" type="button" aria-pressed="false">Sound off</button>
       <details id="settings" open>
         <summary>Settings</summary>
         <div class="settings-panel">
           <label>Volume <input id="sound-volume" type="range" min="0" max="100" value="55"></label>
-          <button id="test-reset" type="button">Reset progress</button>
+          <button id="test-reset" type="button" hidden>Reset progress</button>
         </div>
       </details>
     </div>
@@ -97,6 +97,13 @@
       </ul>
     </details>
   </footer>
+  <dialog id="reset-code" aria-labelledby="reset-code-title">
+    <h2 id="reset-code-title">Enter access code</h2>
+    <label for="reset-keys">Use the arrow and letter keys.</label>
+    <input id="reset-keys" type="text" readonly autofocus aria-describedby="reset-code-status">
+    <p id="reset-code-status" role="status"></p>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
   <dialog id="overload" aria-label="Oracle interruption">
     <svg id="overload-moon" viewBox="0 0 200 200" aria-hidden="true">
       <circle cx="100" cy="100" r="100" fill="#111525"/>

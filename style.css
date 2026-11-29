@@ -195,6 +195,21 @@ main {
 .site-credits ul { margin: 0 0 1rem; padding-inline-start: 1.3rem; }
 .site-credits li + li { margin-top: .45rem; }
 /* Reset progress button */
+#reset-code {
+  width: min(24rem, calc(100% - 2rem));
+  padding: 1.25rem;
+  border: 1px solid var(--rule);
+  background: var(--navy);
+  color: var(--ivory);
+}
+#reset-code::backdrop { background: #080a11bf; }
+#reset-keys {
+  width: 100%;
+  margin: .5rem 0;
+  padding: .45rem;
+  letter-spacing: .08em;
+}
+#reset-code-status:empty { display: none; }
 #test-reset {
   position: fixed;
   z-index: 5;
@@ -917,8 +932,9 @@ body[data-stage="5"] :is(#ritual-paths button, #view .actions button) { font-fam
   font-family: var(--system-font);
   pointer-events: none;
 }
-.garbled-word:is(:hover, :focus) > :first-child { opacity: 1; }
-.garbled-word:is(:hover, :focus) > .garbled-glyphs { opacity: 0; }
+.garbled-word.is-revealed { cursor: inherit; }
+.garbled-word.is-revealed > :first-child { opacity: 1; }
+.garbled-word.is-revealed > .garbled-glyphs { opacity: 0; }
 
 #corruption-effects {
   position: fixed;
