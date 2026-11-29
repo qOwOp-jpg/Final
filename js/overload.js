@@ -1,5 +1,6 @@
 import { stages } from './fates.js';
 
+// Text fragments and dialogue
 const declarations = stages.slice(1).map(text => text.toUpperCase());
 const interruptions = [
   'THERE WAS ONLY EVER ONE ANSWER.', 'DIFFERENT PATHS. SAME DESTINATION.', 'STOP ASKING.',
@@ -13,6 +14,7 @@ const multilingual = [
   ['運命は既に定められている。', 'ja'], ['運命は変えられない。', 'ja'],
   ['天命已定', 'zh-Hans'], ['宿命', 'ja'],
 ];
+// Playback timing and fragment limits
 const timeline = [
   [0, 'interruption', 0, 0],
   [2000, 'invasion', 115, .2],
@@ -28,17 +30,20 @@ const fragmentLimit = 144;
 export function createOverload(dialog, setAudio) {
   const fragments = dialog.querySelector('#overload-fragments');
   const relicLayer = dialog.querySelector('#overload-relics');
+  const paths = dialog.querySelector('#overload-paths');
   const message = dialog.querySelector('#overload-message');
   const moonShadow = dialog.querySelector('#overload-moon path');
   let session;
   let frame;
 
+  // Clean up and finish playback
   function stop() {
     if (!session) return;
     session = null;
     cancelAnimationFrame(frame);
     fragments.replaceChildren();
     relicLayer.replaceChildren();
+    paths.replaceChildren();
     message.textContent = '';
     dialog.close();
     delete document.body.dataset.overload;
@@ -51,6 +56,7 @@ export function createOverload(dialog, setAudio) {
     onFinish();
   }
 
+  // Create decorative text fragments
   function spawn(phase, storedData, entry) {
     const pool = phase === 'invasion' ? declarations.map(text => [text])
       : [...declarations.map(text => [text]), ...interruptions.map(text => [text]),
@@ -77,6 +83,7 @@ export function createOverload(dialog, setAudio) {
     fragments.append(node);
   }
 
+  // Advance the animation and audio
   function tick(now) {
     if (!session) return;
     const plan = session.plan;
@@ -92,7 +99,10 @@ export function createOverload(dialog, setAudio) {
         fragments.replaceChildren();
         message.textContent = declarations.at(-1);
       }
-      if (phase !== 'interruption') relicLayer.replaceChildren();
+      if (phase !== 'interruption') {
+        relicLayer.replaceChildren();
+        paths.replaceChildren();
+      }
       if (phase === 'overload') {
         for (const entry of session.storedData) spawn(phase, session.storedData, entry);
       }
@@ -106,20 +116,22 @@ export function createOverload(dialog, setAudio) {
     frame = requestAnimationFrame(tick);
   }
 
+  // Skip and Escape controls
   dialog.querySelector('#overload-skip').addEventListener('click', finish);
   dialog.addEventListener('cancel', event => {
     event.preventDefault();
     finish();
   });
 
+  // Start playback and converge ritual entrances
   return {
     get active() { return Boolean(session); },
     stop,
-    start({ day, userId, shadow, relics = [], onFinish }) {
+    start({ day, userId, shadow, relics = [], entrances = [], orbitAngle = 0, onFinish }) {
       if (session) return;
       const storedData = [
         [`FATE_ID: ${day.fateId}`], [`FATE_SCORE: ${day.fateScore}`],
-        [`FATE_THEME: ${day.fateTheme.toUpperCase()}`], [`READING_COUNT: ${day.readingCount}`],
+        [`FATE_THEME: ${day.fateTheme.toUpperCase()}`],
         [`SUBJECT_ID: ${userId}`],
       ];
       const plan = matchMedia('(prefers-reduced-motion: reduce)').matches ? reducedTimeline : timeline;
@@ -143,6 +155,18 @@ export function createOverload(dialog, setAudio) {
           node.style.setProperty('--relic-delay', `${index % 5 * 75}ms`);
           relicLayer.append(node);
         }
+      }
+      for (const [index, [name, , glyph]] of (plan === timeline ? entrances : []).entries()) {
+        const entrance = document.createElement('div');
+        const angle = -Math.PI / 2 + index * 2 * Math.PI / 3 + orbitAngle;
+        entrance.style.setProperty('--entrance-x', Math.cos(angle).toFixed(4));
+        entrance.style.setProperty('--entrance-y', Math.sin(angle).toFixed(4));
+        const original = document.createElement('span');
+        const fate = document.createElement('span');
+        original.textContent = `${glyph}\n${name}`;
+        fate.textContent = '☽\nFATE';
+        entrance.append(original, fate);
+        paths.append(entrance);
       }
       message.textContent = declarations[0];
       document.body.dataset.overload = '';

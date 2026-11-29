@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>The Oracle Is Lying</title>
+  <title>The Lunar Oracle</title>
   <link rel="stylesheet" href="style.css">
   <script src="js/app.js" type="module"></script>
 </head>
@@ -11,7 +11,7 @@
   <div id="starfield" aria-hidden="true"></div>
   <div id="corruption-effects" aria-hidden="true"></div>
   <header class="masthead">
-    <button id="home" class="wordmark" type="button">The Oracle</button>
+    <button id="home" class="wordmark" type="button" aria-label="Return to the lunar observatory">The Lunar Oracle</button>
     <div class="sound-controls">
       <button id="audio" type="button" aria-pressed="false">Sound off</button>
       <details id="settings" open>
@@ -25,8 +25,9 @@
   </header>
   <main>
     <section class="celestial" aria-label="Lunar observatory">
-      <h1 id="title" tabindex="-1">The Oracle Is Lying</h1>
+      <h1 id="title" tabindex="-1">The Lunar Oracle</h1>
       <p id="subtitle">Three Rituals, One Fate.</p>
+      <p id="guidance">Choose a ritual. Discover what awaits you.</p>
       <p id="tarot-instructions" tabindex="-1" aria-live="polite"></p>
       <p id="iching-instructions" tabindex="-1" aria-live="polite"></p>
       <p id="omikuji-instructions" tabindex="-1" aria-live="polite"></p>
@@ -41,6 +42,7 @@
                 <circle cx="100" cy="100" r="100" fill="#111525"/>
                 <image href="assets/img/full-moon-transparent.png" x="-2" y="-2" width="204" height="204"/>
                 <path id="shadow" fill="#111525"/>
+                <use id="lunar-eye" href="assets/img/coin-eye.svg#coin-eye"/>
               </g>
             </svg>
           </button>
@@ -65,26 +67,46 @@
     <p id="lunar-date"></p>
     <p class="lunar-credit">Moon data by <a href="https://sunrise-sunset.org/">Sunrise-Sunset.org</a></p>
     <details class="site-credits"><summary>Credits and accessibility</summary>
-      <p>Sound credits are listed in the <a href="README.md#sound-credits">project README</a>. This site respects your device’s reduced-motion setting. The Overload can be skipped.</p>
+      <p>Use the Sound and Volume controls to adjust audio. The site follows your device’s reduced-motion setting. Use Skip animation or Escape to leave the final animation.</p>
+      <h2>Images and text</h2>
+      <ul>
+        <li><a href="https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck">Rider–Waite–Smith Major Arcana</a> by Pamela Colman Smith, presented with project-designed card backs and orientation effects. The original deck is public domain in the United States and United Kingdom. The exact source scan for each local card has not been documented.</li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Full_moon.png">Full Moon (PIA00405)</a> by NASA/JPL, used as a transparent cutout with a dynamic shadow. The source identifies the photograph as <a href="https://www.jpl.nasa.gov/jpl-image-use-policy/">public domain in the United States</a>.</li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Chinese_cash_coins_a.jpg">Chinese cash coins</a> by 5snake5, visual reference for the fictional Taiyin Tongbao coins. <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>.</li>
+        <li><a href="https://prajnaquest.fr/downloads/BookofDzyan/ReferenceBooks/Muller/Legge_-_The_I_Ching_%281899%29.pdf">The Yî King, Appendix II</a>, translated by James Legge. The Great Image passages are paraphrased from the 1899 edition of the <a href="https://creativecommons.org/publicdomain/mark/1.0/">public-domain translation</a>.</li>
+      </ul>
+      <h2>Sound</h2>
+      <p>These Freesound releases use <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>. In the browser, playback levels, pitch, filtering, and cue reversal vary with the reading.</p>
+      <ul>
+        <li><a href="https://freesound.org/people/kkenny101/sounds/869199/">Slow Echoing Wind Chimes 1</a> by kkenny101, adapted from <a href="https://freesound.org/people/bassimat/sounds/867568/">bassimat’s recording</a>.</li>
+        <li><a href="https://freesound.org/people/kkenny101/sounds/865550/">Dark Atmospheric Drone</a> by kkenny101, adapted from <a href="https://freesound.org/people/qubodup/sounds/856611/">qubodup’s upload</a>.</li>
+        <li><a href="https://freesound.org/people/nomiqbomi/sounds/579264/">Dark Drone 7</a> by nomiqbomi.</li>
+        <li><a href="https://freesound.org/people/Breviceps/sounds/447918/">Shuffle Cards</a> by Breviceps.</li>
+        <li><a href="https://freesound.org/people/simosco/sounds/235533/">Coin Toss</a> by simosco and <a href="https://freesound.org/people/FirediesProductions/sounds/557115/">FDP – Coin Flip 2</a> by FirediesProductions.</li>
+        <li><a href="https://freesound.org/people/Anzbot/sounds/564964/">Shaker Light</a> and <a href="https://freesound.org/people/Anzbot/sounds/564965/">Shaker Heavy</a> by Anzbot.</li>
+        <li><a href="https://freesound.org/people/BenjaminNelan/sounds/353125/">Paper Rustle</a> by BenjaminNelan.</li>
+      </ul>
+      <h2>Fonts and data</h2>
+      <p>Each font is distributed under the <a href="https://openfontlicense.org/open-font-license-official-text/">SIL Open Font License 1.1</a>. Noto Serif JP and SC are subset to the site’s character set.</p>
+      <ul>
+        <li><a href="https://github.com/NDISCOVER/Cinzel">Cinzel</a> by the Cinzel Project Authors. <a href="assets/font/cinzel-ofl.txt">License file</a>.</li>
+        <li><a href="https://github.com/CatharsisFonts/Cormorant">Cormorant Garamond</a> by the Cormorant Project Authors. <a href="assets/font/cormorant-garamond-ofl.txt">License file</a>.</li>
+        <li><a href="https://github.com/notofonts/noto-cjk">Noto Serif JP and SC</a> by Google and the Noto CJK contributors. <a href="assets/font/noto-serif-jp-ofl.txt">JP license file</a> and <a href="assets/font/noto-serif-sc-ofl.txt">SC license file</a>.</li>
+        <li><a href="https://fonts.google.com/specimen/Share+Tech+Mono">Share Tech Mono</a> by Carrois Type Design and Ralph du Carrois. <a href="assets/font/share-tech-mono-ofl.txt">License file</a>.</li>
+        <li><a href="https://sunrise-sunset.org/api">Sunrise-Sunset.org API</a> supplies lunar phase and illumination. The site uses browser APIs and local JavaScript modules.</li>
+      </ul>
     </details>
   </footer>
-  <dialog id="fate-declaration" aria-labelledby="fate-declaration-title">
-    <div class="tarot-stage">
-      <p class="tarot-stage-number"></p>
-      <p class="tarot-stage-echo" aria-hidden="true" hidden></p>
-      <h2 class="tarot-stage-line" id="fate-declaration-title"></h2>
-      <p class="tarot-stage-echo" hidden></p>
-      <form method="dialog"><button autofocus>Continue</button></form>
-    </div>
-  </dialog>
   <dialog id="overload" aria-label="Oracle interruption">
     <svg id="overload-moon" viewBox="0 0 200 200" aria-hidden="true">
       <circle cx="100" cy="100" r="100" fill="#111525"/>
       <image href="assets/img/full-moon-transparent.png" x="-2" y="-2" width="204" height="204"/>
       <path fill="#111525"/>
+      <use id="collapse-eye" href="assets/img/coin-eye.svg#coin-eye"/>
     </svg>
     <div id="overload-fragments" aria-hidden="true"></div>
     <div id="overload-relics" aria-hidden="true"></div>
+    <div id="overload-paths" aria-hidden="true"></div>
     <p id="overload-message" role="status"></p>
     <button id="overload-skip" type="button" autofocus>Skip animation</button>
   </dialog>

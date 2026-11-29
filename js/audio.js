@@ -1,3 +1,4 @@
+// Local sound assets
 const bgm = 'assets/sound/bgm/';
 const effects = 'assets/sound/effect/';
 export const soundFiles = {
@@ -23,6 +24,7 @@ const buffers = new Map();
 const active = new Set();
 const curve = Float32Array.from({ length: 128 }, (_, index) => Math.tanh((index / 127 * 2 - 1) * 2));
 
+// Set up the browser audio mixer
 function initialize() {
   context = new AudioContext();
   master = context.createGain();
@@ -59,6 +61,7 @@ function stopEffects() {
   active.clear();
 }
 
+// Mix music and corruption effects
 function updateMix() {
   if (!context) return;
   const now = context.currentTime;
@@ -81,6 +84,7 @@ function updateMix() {
   if (music.paused) void music.play().catch(() => { });
 }
 
+// Sound controls and playback settings
 export function setOverloadAudio(level) {
   overloadLevel = level;
   if (level === 0) stopEffects();
@@ -110,6 +114,7 @@ export async function setSound(on, nextStage) {
   updateMix();
 }
 
+// Cache and play ritual sound effects
 function loadSound(name) {
   if (!buffers.has(name)) {
     buffers.set(name, fetch(soundFiles[name]).then(response => {

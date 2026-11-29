@@ -4,6 +4,7 @@ const phaseNames = ['New Moon', 'Waxing Crescent', 'First Quarter', 'Waxing Gibb
 let cachedRequest;
 let renderRevision = 0;
 
+// Fetch and cache daily moon data
 function fetchMoon(date) {
   if (cachedRequest?.date === date) return cachedRequest.result;
   // Use fixed campus-area coordinates and evaluate the phase at noon in the browser's timezone.
@@ -24,6 +25,7 @@ function fetchMoon(date) {
   return result;
 }
 
+// Show a local estimate and refresh it with API data
 export function renderMoon(date, stage, preview) {
   const revision = ++renderRevision;
   const time = new Date(`${date}T12:00:00`).getTime();
@@ -45,6 +47,7 @@ export function renderMoon(date, stage, preview) {
   });
 }
 
+// Draw the lunar shadow and date label
 function paintMoon(label, stage, phase, name, illumination) {
   const displayed = stage >= 6 ? 0 : stage >= 3 ? (1.22 - phase) % 1 : phase;
   const width = Math.max(.01, Math.abs(Math.cos(displayed * 2 * Math.PI)) * 100);

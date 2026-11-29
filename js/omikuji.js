@@ -1,6 +1,8 @@
+// Shake distance and count
 export const shakesNeeded = 6;
 const strokeDistance = 22;
 
+// Count direction changes while dragging
 export function advanceShake(gesture, y) {
   const distance = y - gesture.extreme;
   const direction = Math.sign(distance);
@@ -14,6 +16,7 @@ export function advanceShake(gesture, y) {
   return true;
 }
 
+// Render the box and fortune note
 export function renderOmikujiTable(table, ritual, stage = 0) {
   const closed = ritual.step === 'shake';
   const image = closed ? 'assets/img/omikuji_box.png' : 'assets/img/omikuji_box-open.png';

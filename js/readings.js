@@ -3,6 +3,7 @@ import { fates } from './fates.js';
 import { prepareIChing } from './iching.js';
 import { prepareTarot } from './tarot.js';
 
+// Choose a fortune slip for the daily result
 function prepareOmikuji(fate, random) {
   const variations = [
     fate.meaning,
@@ -17,6 +18,7 @@ function prepareOmikuji(fate, random) {
   };
 }
 
+// Reuse or generate the locked ritual result
 export const generators = { tarot: prepareTarot, iching: prepareIChing, omikuji: prepareOmikuji };
 
 export function prepareReading(day, method) {

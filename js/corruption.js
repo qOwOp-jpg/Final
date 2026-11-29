@@ -1,3 +1,4 @@
+// Stage intensity and anomaly rules
 const stageSettings = [
   [0, 0, 0], [0, 0, 0], [.18, .12, .38], [.42, .34, .62],
   [.72, .68, .83], [1, 1, 1], [0, 0, 0],
@@ -21,6 +22,7 @@ const moonCard = 'assets/img/18-the-moon.png';
 const cardBack = 'assets/img/card-back.png';
 const soundFor = { tarot: 'card', iching: 'coin', omikuji: 'paper' };
 
+// Build fragments from earlier readings
 function hexagramSymbol(id) {
   return Number.isInteger(id) && id >= 1 && id <= 64 ? String.fromCodePoint(0x4dbf + id) : '☷';
 }
@@ -42,6 +44,7 @@ export function collapseFragments(scene, reading, previous) {
   return [...(objects[scene] ?? [{ image: cardBack }, { image: coin }, { text: 'FATE' }]), memory(previous)].filter(Boolean);
 }
 
+// Manage corruption for the active scene
 export function createCorruption({ layer, moon, play, automatic, blocked }) {
   const bus = new EventTarget();
   const overrides = {};
@@ -70,6 +73,7 @@ export function createCorruption({ layer, moon, play, automatic, blocked }) {
     }
   }
 
+  // Resolve stage settings and clear old effects
   function settings() {
     const stage = current?.day.corruptionLevel ?? 0;
     const [intensity, lunar, frequency] = stageSettings[stage] ?? stageSettings[0];
@@ -97,6 +101,7 @@ export function createCorruption({ layer, moon, play, automatic, blocked }) {
     started = false;
   }
 
+  // Update lunar effects and route anomalies
   function decor() {
     profile = settings();
     const body = document.body;
@@ -139,6 +144,7 @@ export function createCorruption({ layer, moon, play, automatic, blocked }) {
     return Boolean(rule.sound);
   }
 
+  // Position anomaly fragments and reading echoes
   function place(item, anchor, className, target) {
     const node = document.createElement('div');
     node.className = className;
@@ -258,6 +264,7 @@ export function createCorruption({ layer, moon, play, automatic, blocked }) {
     visualTimer = setTimeout(() => delete document.body.dataset.anomaly, Math.min(780, rule.duration));
   });
 
+  // Schedule ambient effects and autonomous actions
   function scheduleAmbient() {
     clearTimeout(ambientTimer);
     if (profile.stage < 2 || profile.stage > 5 || !profile.frequency) return;

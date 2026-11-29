@@ -1,6 +1,7 @@
 import { compatibleResult, choose, hash, seededRandom } from './fate-logic.js';
 import { fates } from './fates.js';
 
+// Load the saved browser profile
 const key = 'oracle-fate-anchor-v2';
 let profile = {};
 try {
@@ -12,12 +13,15 @@ profile.userId ||= profile.id || (crypto.randomUUID?.() ?? Math.random().toStrin
 delete profile.id;
 profile.sound ??= false;
 profile.soundVolume ??= .55;
+profile.hasWitnessedTruth ??= Boolean(profile.day?.endingStatus);
 
+// Get the local calendar date
 function localDate(now = new Date()) {
   return [now.getFullYear(), now.getMonth() + 1, now.getDate()]
     .map(part => String(part).padStart(2, '0')).join('-');
 }
 
+// Clear progress while keeping locked results
 export function resetDay(day) {
   // Keep the first result from any method already played, including older saved days.
   day.methodLocks ??= {};
@@ -28,6 +32,7 @@ export function resetDay(day) {
   return day;
 }
 
+// Generate a deterministic daily fortune
 export function freshDay(date, override, userId = profile.userId) {
   const dailySeed = hash(`${userId}:${date}`);
   const random = seededRandom(dailySeed);
@@ -39,6 +44,7 @@ export function freshDay(date, override, userId = profile.userId) {
   });
 }
 
+// Save the profile and roll over expired days
 export function save() {
   try {
     localStorage.setItem(key, JSON.stringify(profile));
@@ -55,6 +61,7 @@ export function getDay(date = localDate()) {
   return profile.day;
 }
 
+// Count each reading once and advance corruption
 const thresholds = [1, 2, 3, 4, 5, 6];
 
 export function recordReading(day, result) {

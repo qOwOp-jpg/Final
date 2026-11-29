@@ -10,11 +10,23 @@ import { animateTarotDraw, captureTarotCard, createTarot, drawTarot, renderTarot
 import { prepareReading } from './readings.js';
 import { runConsistencyChecks } from './fate-checks.js';
 
+// Ritual names, titles, and guidance
 const methods = {
   tarot: ['Tarot', 'Turn three cards for past, present, and future.', '✦'],
   iching: ['I Ching', 'Cast three coins to build a six-line hexagram.', '☷'],
   omikuji: ['Omikuji', 'Shake the box and draw a numbered fortune.', '御'],
 };
+const SHOW_RESET_BUTTON = true;
+const lunarTitles = [
+  'The Lunar Oracle', 'The Lunar Oracle', 'The Lunar Oracle', 'The Oracle',
+  'The Oracle Is...', 'The Oracle Is Lying', 'Oracle Internal System',
+];
+const lunarGuidance = [
+  'Choose a ritual. Discover what awaits you.', 'Choose a ritual. Discover what awaits you.',
+  'Seek another answer.', 'Does the answer seem familiar?',
+  'What answer are you looking for?', 'There is nowhere else to look.',
+];
+// Page elements and settings
 const view = document.querySelector('#view');
 const paths = document.querySelector('#ritual-paths');
 const tarotTable = document.querySelector('#tarot-table');
@@ -36,7 +48,7 @@ function updateSettingsMenu() {
 compactLayout.addEventListener('change', updateSettingsMenu);
 updateSettingsMenu();
 
-const declaration = document.querySelector('#fate-declaration');
+// Overload and starfield setup
 const overload = createOverload(document.querySelector('#overload'), level => {
   setOverloadAudio(profile.sound ? level : 0);
 });
@@ -58,18 +70,21 @@ for (let index = 0; index < starCount; index++) {
 }
 starfield.append(stars);
 
+// Active session and corruption controller
 let day = getDay();
 let simulated = false;
 let moonPreview;
 let scene;
 let ritual;
+let castTimer;
+let ritualMotion;
 let audioUnlocked = false;
 const fate = () => fates.find(entry => entry.id === day.fateId);
 const corruption = createCorruption({
   layer: document.querySelector('#corruption-effects'),
   moon: document.querySelector('#moon'),
   play: playEffect,
-  blocked: () => overload.active || declaration.open,
+  blocked: () => overload.active,
   automatic(method) {
     const selector = {
       tarot: '#tarot-ring [data-pick]:enabled',
@@ -85,6 +100,7 @@ const corruption = createCorruption({
 volume.value = Math.round(profile.soundVolume * 100);
 setVolume(profile.soundVolume);
 
+// Save, reset, and roll over the day
 function persist() {
   if (!simulated) save();
 }
@@ -95,7 +111,6 @@ function resetProgress() {
   corruption.stop();
   setOverloadAudio(null);
   resetDay(day);
-  if (declaration.open) declaration.close();
   moonPreview = undefined;
   persist();
   open('home');
@@ -108,24 +123,34 @@ function refreshDay() {
   day = currentDay;
   overload.stop();
   setOverloadAudio(null);
-  if (declaration.open) declaration.close();
   open('home');
   return true;
 }
 
+// Update the title, guidance, and moon
 function updateAtmosphere() {
-  document.body.dataset.stage = day.corruptionLevel;
-  document.querySelector('#title').textContent = day.corruptionLevel >= 6 ? 'Oracle Internal System' : 'The Oracle Is Lying';
-  document.querySelector('#subtitle').hidden = day.corruptionLevel >= 6;
-  document.querySelector('#signal').textContent = day.corruptionLevel === 5
-    ? `${stages[5]} Touch the moon.` : stages[day.corruptionLevel];
+  const stage = day.corruptionLevel;
+  document.body.dataset.stage = stage;
+  const heading = lunarTitles[stage];
+  document.title = heading;
+  document.querySelector('#title').textContent = heading;
+  document.querySelector('#subtitle').hidden = stage >= 6;
+  const guidance = document.querySelector('#guidance');
+  guidance.hidden = scene !== 'home';
+  guidance.textContent = stage <= 1 && profile.hasWitnessedTruth
+    ? 'Welcome back. The moon remembers.' : lunarGuidance[stage] ?? '';
+  document.querySelector('#signal').textContent = stage === 5 ? 'Touch the moon.' : '';
   audio.textContent = profile.sound ? 'Sound on' : 'Sound off';
   audio.setAttribute('aria-pressed', profile.sound);
   renderMoon(day.localDate, day.corruptionLevel, moonPreview);
 }
 
+// Open a scene and prepare its ritual
 function open(next) {
   if (refreshDay()) return;
+  clearTimeout(castTimer);
+  ritualMotion?.abort();
+  ritualMotion = new AbortController();
   if (day.corruptionLevel === 6 && next !== 'ending') next = day.endingStatus ? 'ending' : 'system';
   scene = next;
   ritual = {};
@@ -139,12 +164,18 @@ function open(next) {
   updateAtmosphere();
   render();
   updateCorruption();
+  if (day.flags.overloadPending && !overload.active) {
+    renderMoon(day.localDate, 5, moonPreview);
+    startOverload();
+    return;
+  }
   if (next === 'tarot') tarotInstructions.focus({ preventScroll: true });
   else if (next === 'iching') ichingInstructions.focus({ preventScroll: true });
   else if (next === 'omikuji') omikujiInstructions.focus({ preventScroll: true });
   else (next === 'home' ? document.querySelector('#title') : view).focus();
 }
 
+// Record the reading and advance the story
 function finish() {
   if (ritual.complete || refreshDay() || !recordReading(day, ritual.result)) return false;
   ritual.complete = true;
@@ -156,7 +187,7 @@ function finish() {
   updateAtmosphere();
   render();
   updateCorruption();
-  if (scene !== 'tarot') showDeclaration(day.corruptionLevel);
+  if (scene !== 'tarot') revealReading();
   return true;
 }
 
@@ -169,8 +200,12 @@ function updateCorruption() {
   updateDebug();
 }
 
+// Play the transition into the archive
 function startOverload(preview = false, includeCollapse = true) {
   if (overload.active) return;
+  clearTimeout(castTimer);
+  ritualMotion?.abort();
+  ritualMotion = new AbortController();
   const relics = includeCollapse ? collapseFragments(scene, ritual?.result, day.readings.at(-1)) : [];
   if (ritual?.nextFaces) {
     ritual.nextFaces = null;
@@ -178,48 +213,44 @@ function startOverload(preview = false, includeCollapse = true) {
   }
   if (!preview) {
     day.corruptionLevel = 6;
+    day.flags.overloadPending = true;
     persist();
   }
-  if (declaration.open) declaration.close();
   corruption.stop();
+  const orbitAngle = scene === 'home' ? parseFloat(getComputedStyle(paths).getPropertyValue('--orbit-angle')) || 0 : 0;
   overload.start({
-    day, relics, userId: profile.userId, shadow: document.querySelector('#shadow').getAttribute('d'),
+    day, relics, entrances: includeCollapse ? Object.values(methods) : [],
+    orbitAngle: orbitAngle * Math.PI / 180,
+    userId: profile.userId, shadow: document.querySelector('#shadow').getAttribute('d'),
     onFinish() {
       setOverloadAudio(preview ? null : 0);
-      if (preview) updateCorruption();
-      else open('system');
+      if (preview) {
+        updateCorruption();
+        return;
+      }
+      delete day.flags.overloadPending;
+      persist();
+      open('system');
     },
   });
 }
 
-function showDeclaration(stage) {
-  const panel = declaration.querySelector('.tarot-stage');
-  const phrase = stage >= 4 ? stages[stage].toUpperCase() : stages[stage];
-  panel.dataset.tarotStage = stage;
-  panel.querySelector('.tarot-stage-number').textContent = `Stage ${String(stage).padStart(2, '0')}`;
-  panel.querySelector('.tarot-stage-line').textContent = phrase;
-  const [before, after] = panel.querySelectorAll('.tarot-stage-echo');
-  before.hidden = stage !== 5;
-  before.textContent = phrase;
-  after.hidden = stage !== 5;
-  after.textContent = phrase;
-  if (!declaration.open) declaration.showModal();
-}
-
-declaration.addEventListener('close', () => {
+// Reveal the result and its corruption effects
+function revealReading() {
   const target = view.querySelector('#result');
   target?.focus();
   if (target && !overload.active) {
     if (scene === 'omikuji' && day.corruptionLevel >= 3) corruption.emit('paper', { target: view.querySelector('.paper') });
     else corruption.emit('dismiss', { target });
   }
-});
+}
 
 function methodResults() {
   return Object.keys(methods).map(method =>
     day.methodLocks?.[method] ?? day.readings.find(reading => reading.method === method) ?? prepareReading(day, method));
 }
 
+// Render navigation, rituals, and the archive
 function render() {
   const landing = scene === 'home';
   const tarot = scene === 'tarot';
@@ -243,8 +274,8 @@ function render() {
     view.replaceChildren();
     paths.innerHTML = Object.entries(methods)
       .map(([id, [name, description, glyph]]) => `<button data-open="${id}" type="button" title="${description}" aria-label="${name}">
-        <span class="glyph" aria-hidden="true" ${id === 'omikuji' ? 'lang="ja"' : ''}>${day.corruptionLevel >= 5 ? '☽' : glyph}</span>
-        <span>${day.corruptionLevel >= 5 ? 'FATE' : day.corruptionLevel === 4 ? 'Ask again' : day.corruptionLevel === 3 && id === 'omikuji' ? 'Again?' : name}</span>
+        <span class="glyph" aria-hidden="true" ${id === 'omikuji' ? 'lang="ja"' : ''}>${glyph}</span>
+        <span>${day.corruptionLevel === 4 ? 'Ask again' : day.corruptionLevel === 3 && id === 'omikuji' ? 'Again?' : name}</span>
       </button>`).join('');
     return;
   }
@@ -263,7 +294,7 @@ function render() {
         `FATE_THEME: ${day.fateTheme.toUpperCase()}`, '', day.fateStatement, '',
         ...readings.map(reading => `${reading.method.toUpperCase()}_SCORE: ${reading.fateScore}`),
         '', `RESULT_CONSISTENCY: ${consistent ? 'VERIFIED' : 'FAILED'}`, 'FATE_LOCK: ENABLED',
-        'OVERRIDE_PERMISSION: DENIED', `OVERRIDE_ATTEMPTS: ${Math.max(0, day.readingCount - 1)}`, 'FREE_WILL: NOT FOUND',
+        'OVERRIDE_PERMISSION: DENIED', 'FREE_WILL: NOT FOUND',
       ].join('\n');
     }
     return;
@@ -280,11 +311,13 @@ function render() {
   view.innerHTML = `<h2>${name}</h2>${content}<div class="actions">${nav}</div>`;
 }
 
+// Build reading results and interpretations
 function result(content) {
   const previous = day.readings.at(-2);
   const echo = day.corruptionLevel >= 3 && previous
     ? `<p class="echo">${methods[previous.method][0]} already recorded this answer.</p>` : '';
-  return `<section class="result" id="result" tabindex="-1">${content}${echo}</section>`;
+  return `<section class="result" id="result" tabindex="-1">${content}${echo}
+    <p class="oracle-response">${stages[day.corruptionLevel]}</p></section>`;
 }
 
 function interpretation() {
@@ -338,12 +371,13 @@ function omikujiView() {
   return '';
 }
 
+// Track shakes and reveal the fortune note
 function updateOmikujiInstructions() {
   if (scene !== 'omikuji' || ritual.complete) {
     omikujiInstructions.textContent = '';
   } else {
     omikujiInstructions.textContent = ritual.step === 'shake'
-      ? `Drag the box up and down · ${ritual.shakes} of ${shakesNeeded}`
+      ? `Shake the box by dragging, tapping, or pressing Enter · ${ritual.shakes} of ${shakesNeeded}`
       : 'Select the note to read your fortune.';
   }
 }
@@ -365,6 +399,7 @@ function showOmikujiNote() {
   corruption.emit('note', { target: note });
 }
 
+// Handle fortune-box drag gestures
 omikujiTable.addEventListener('pointerdown', event => {
   const box = event.target.closest('[data-drag-box]');
   if (!box || !event.isPrimary || event.button !== 0 || refreshDay()) return;
@@ -407,6 +442,7 @@ omikujiTable.addEventListener('pointerdown', event => {
   }, options);
 });
 
+// Route ritual actions and ending choices
 document.querySelector('main').addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button || button.closest('#debug') || overload.active || refreshDay()) return;
@@ -439,7 +475,7 @@ document.querySelector('main').addEventListener('click', event => {
     const slot = tarotSpread.querySelector(`[data-slot="${count - 1}"]`);
     if (count < 3) corruption.interact(slot);
     if (!corruption.emit('draw', { target: slot })) void corruption.cue('card');
-    const animation = animateTarotDraw(source, slot);
+    const animation = animateTarotDraw(source, slot, ritualMotion.signal);
     const drawing = ritual;
     if (animation) {
       drawing.drawPending = true;
@@ -447,7 +483,7 @@ document.querySelector('main').addEventListener('click', event => {
     }
     if (count === 3) {
       Promise.resolve(animation).then(() => {
-        if (ritual === drawing && !overload.active) showDeclaration(day.corruptionLevel);
+        if (ritual === drawing && !overload.active) revealReading();
       });
     } else if (event.detail === 0 && pick !== undefined) {
       tarotTable.querySelector('[data-pick]')?.focus({ preventScroll: true });
@@ -461,7 +497,7 @@ document.querySelector('main').addEventListener('click', event => {
     const target = ichingTable.querySelector(`[data-coin="${coin}"]`);
     corruption.interact(target);
     if (!corruption.emit('cast', { target })) void corruption.cue('coin');
-    setTimeout(() => {
+    castTimer = setTimeout(() => {
       if (ritual !== pending || pending.nextFaces !== nextFaces || overload.active || refreshDay()) return;
       pending.faces = pending.nextFaces;
       pending.nextFaces = null;
@@ -496,17 +532,21 @@ document.querySelector('main').addEventListener('click', event => {
     persist();
     render();
     view.querySelector('#result')?.focus();
-  } else if (end) {
+  } else if (end && scene === 'system') {
     day.endingStatus = end;
+    if (!simulated) profile.hasWitnessedTruth = true;
     persist();
     open('ending');
   }
 });
 
+// Home, reset, and sound controls
 document.querySelector('#home').addEventListener('click', () => {
   open('home');
 });
-document.querySelector('#test-reset').addEventListener('click', resetProgress);
+const resetButton = document.querySelector('#test-reset');
+resetButton.hidden = !SHOW_RESET_BUTTON;
+resetButton.addEventListener('click', resetProgress);
 audio.addEventListener('click', async () => {
   audioUnlocked = true;
   const requested = !profile.sound;
@@ -532,6 +572,7 @@ function unlockSound(event) {
 }
 document.addEventListener('pointerdown', unlockSound);
 document.addEventListener('keydown', unlockSound);
+// Check the date and reposition effects
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) refreshDay();
 });
@@ -547,6 +588,7 @@ window.addEventListener('scroll', repositionCorruption, { passive: true });
 window.addEventListener('resize', repositionCorruption);
 setInterval(refreshDay, 15000);
 
+// Developer controls and previews
 const debug = document.querySelector('#debug');
 function updateDebug() {
   if (debug.hidden) return;

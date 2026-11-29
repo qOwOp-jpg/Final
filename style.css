@@ -1,3 +1,4 @@
+/* Local fonts */
 @font-face {
   font-family: Cinzel;
   src: url("assets/font/cinzel-variable.ttf") format("truetype");
@@ -28,6 +29,7 @@
   font-display: swap;
 }
 
+/* Theme and base layout */
 :root {
   color-scheme: dark;
   --navy: #101522;
@@ -57,6 +59,7 @@ body {
   background-image: radial-gradient(ellipse at center top, var(--blue), transparent 70%);
 }
 
+/* Starfield background */
 #starfield {
   position: fixed;
   inset: 0;
@@ -81,6 +84,7 @@ body {
 }
 #starfield .bright-star { animation-name: star-shine; }
 
+/* Controls and typography */
 button, input, select { font: inherit; }
 button {
   color: inherit;
@@ -113,6 +117,7 @@ h1 {
 h2 { font-size: clamp(1.65rem, 4vw, 2.2rem); }
 h3 { font-size: 1.35rem; }
 
+/* Header and sound settings */
 .masthead {
   display: flex;
   align-items: center;
@@ -156,6 +161,7 @@ h3 { font-size: 1.35rem; }
 @media (min-width: 768px) {
   #settings summary { display: none; }
 }
+/* Page layout, footer, and credits */
 main {
   flex: 1;
   width: min(100% - 2rem, 58rem);
@@ -163,7 +169,7 @@ main {
   padding: clamp(2rem, 5vw, 4rem) 0;
 }
 .celestial, #view { text-align: center; }
-#subtitle, #lunar-date, #signal { color: var(--gold); }
+#subtitle, #lunar-date, #signal, .oracle-response { color: var(--gold); }
 .lunar-footer {
   text-align: center;
   padding: 1rem;
@@ -185,6 +191,10 @@ main {
   color: var(--gold);
 }
 .site-credits a { color: var(--gold); }
+.site-credits h2 { margin-top: 1rem; font-size: 1.18rem; }
+.site-credits ul { margin: 0 0 1rem; padding-inline-start: 1.3rem; }
+.site-credits li + li { margin-top: .45rem; }
+/* Reset progress button */
 #test-reset {
   position: fixed;
   z-index: 5;
@@ -199,8 +209,11 @@ main {
   font-weight: 700;
 }
 #test-reset:hover { background: #d0293e; }
+/* Observatory text and moon */
 #subtitle { letter-spacing: .12em; }
-#signal { min-height: 1.6em; }
+#guidance { margin: -.25rem 0 .45rem; color: var(--ivory); }
+#signal:empty { display: none; }
+.oracle-response { margin: 1rem 0 0; font-style: italic; }
 .orbit {
   width: clamp(12rem, 58vw, 27.3rem);
   aspect-ratio: 1;
@@ -227,6 +240,7 @@ main {
   outline: 0;
   margin: .5rem auto;
 }
+.orbit:has(#ritual-paths:not([hidden])) { width: min(100%, 45rem, 72svh); }
 .with-paths::before {
   content: "";
   position: absolute;
@@ -254,7 +268,18 @@ main {
   width: 100%;
   border-radius: inherit;
 }
+#lunar-eye, #collapse-eye {
+  color: #ddbb8f;
+  opacity: 0;
+  pointer-events: none;
+}
+body:is([data-stage="3"], [data-stage="4"])[data-anomaly="lunar-echo"] #lunar-eye {
+  animation: lunar-observer .76s ease-in-out;
+}
+body[data-stage="5"] #lunar-eye { opacity: .62; }
+@keyframes lunar-observer { 50% { opacity: .38; } }
 #view { margin: 1.3rem auto 0; }
+/* Circular ritual navigation */
 @property --orbit-angle {
   syntax: "<angle>";
   inherits: true;
@@ -320,6 +345,7 @@ main {
 }
 .with-tarot::before { inset: 6.5%; }
 .with-iching::before, .with-omikuji::before { display: none; }
+/* Tarot deck, spread, and card animation */
 #tarot-table, #tarot-ring {
   position: absolute;
   inset: 0;
@@ -407,53 +433,7 @@ main {
 }
 #tarot-instructions { color: var(--gold); }
 #tarot-instructions:empty { display: none; }
-.tarot-stage {
-  margin-bottom: 1rem;
-  padding: .75rem 0;
-  border-bottom: 1px solid var(--rule);
-}
-.tarot-stage-number, .tarot-stage-echo {
-  font-family: var(--system-font);
-  font-size: .875rem;
-  text-transform: uppercase;
-}
-.tarot-stage-line {
-  color: var(--gold);
-  font-family: var(--reading-font);
-  font-weight: 700;
-}
-.tarot-stage[data-tarot-stage="4"] .tarot-stage-line { color: #e3a178; }
-.tarot-stage:is([data-tarot-stage="5"], [data-tarot-stage="6"]) .tarot-stage-line { color: #ff595e; }
-.tarot-stage-echo {
-  color: #cb7477;
-  margin: .25rem 0;
-}
-#fate-declaration {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: 1.5rem;
-  border: 0;
-  color: var(--ivory);
-  background: #0b101a;
-  text-align: center;
-}
-#fate-declaration[open] {
-  display: grid;
-  place-items: center;
-}
-#fate-declaration .tarot-stage {
-  max-width: 52rem;
-  margin: 0;
-  border: 0;
-}
-#fate-declaration .tarot-stage-number { margin-bottom: 1.6rem; }
-#fate-declaration .tarot-stage-line { font-size: clamp(1.65rem, 5vw, 3.1rem); }
-#fate-declaration form { margin-top: 2rem; }
+/* Overload and lunar collapse */
 body[data-overload] { overflow: hidden; }
 body[data-overload] > :is(header, main, footer, #test-reset, #starfield, #corruption-effects, .tarot-traveler) { visibility: hidden; }
 body[data-overload] > :is(main, #starfield) * { animation-play-state: paused !important; }
@@ -493,6 +473,46 @@ body[data-overload] > :is(main, #starfield) * { animation-play-state: paused !im
 }
 #overload[data-phase="overload"] #overload-moon { filter: sepia(1) saturate(3.2) hue-rotate(308deg); }
 #overload:is([data-phase="collapse"], [data-phase="silence"]) #overload-moon { opacity: 0; }
+#overload[data-phase="interruption"]:has(#overload-paths > div) #collapse-eye {
+  animation: collapse-observer 1.85s ease-out both;
+}
+@keyframes collapse-observer { from { opacity: .65; } to { opacity: 0; } }
+#overload-paths {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#overload-paths > div {
+  --entrance-radius: min(35vw, 33svh, 16rem);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: clamp(3rem, 14vw, 6rem);
+  aspect-ratio: 1;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, var(--blue), var(--navy) 76%);
+  color: var(--gold);
+  font: 700 clamp(.75rem, 2.8vw, 1.1rem)/1.15 var(--display-font);
+  white-space: pre-line;
+  text-align: center;
+  animation: absorb-entrance 1.85s ease-in both;
+}
+#overload-paths span { grid-area: 1 / 1; animation: replace-entrance 1.85s both; }
+#overload-paths span + span { animation-name: reveal-fate; }
+#overload[data-phase="interruption"]:has(#overload-paths > div) #overload-message { opacity: 0; }
+@keyframes absorb-entrance {
+  0%, 30% {
+    transform: translate(calc(-50% + var(--entrance-x) * var(--entrance-radius)),
+      calc(-50% + var(--entrance-y) * var(--entrance-radius)));
+  }
+  72% { opacity: 1; border-style: dashed; }
+  100% { transform: translate(-50%, -50%) scale(.08); opacity: 0; }
+}
+@keyframes replace-entrance { 0%, 23% { opacity: 1; } 32%, 100% { opacity: 0; } }
+@keyframes reveal-fate { 0%, 23% { opacity: 0; } 32%, 100% { opacity: 1; } }
 #overload-fragments {
   position: absolute;
   inset: 0;
@@ -579,6 +599,7 @@ body[data-overload] > :is(main, #starfield) * { animation-play-state: paused !im
 @keyframes overload-drift {
   to { transform: translate(calc(-50% + var(--fragment-drift)), -56%) rotate(var(--fragment-angle)); }
 }
+/* Reading results */
 .tarot-meanings {
   max-width: 29rem;
   margin: 1rem auto 0;
@@ -597,6 +618,7 @@ body[data-overload] > :is(main, #starfield) * { animation-play-state: paused !im
   max-width: 38rem;
 }
 .echo, .coin-total { color: var(--gold); }
+/* I Ching coins and hexagram */
 .coin-total { margin-top: .5rem; }
 #iching-instructions { color: var(--gold); }
 #iching-instructions:empty { display: none; }
@@ -710,6 +732,7 @@ body[data-overload] > :is(main, #starfield) * { animation-play-state: paused !im
 }
 #omikuji-instructions { color: var(--gold); }
 #omikuji-instructions:empty { display: none; }
+/* Omikuji box and fortune slip */
 #omikuji-table:not([hidden]) {
   position: absolute;
   top: 50%;
@@ -840,6 +863,7 @@ body[data-overload] > :is(main, #starfield) * { animation-play-state: paused !im
 }
 .fortune-details dt { font-weight: bold; }
 .fortune-details dd { margin: 0; }
+/* System archive and developer controls */
 pre {
   text-align: left;
   white-space: pre-wrap;
@@ -851,6 +875,7 @@ pre {
   margin: .5rem 0;
 }
 
+/* Corruption by narrative stage */
 body:is([data-stage="4"], [data-stage="5"], [data-stage="6"]) { --rule: #b95d68a0; }
 body:is([data-stage="4"], [data-stage="5"]) #moon svg { filter: sepia(1) saturate(2.7) hue-rotate(310deg); }
 body[data-stage="5"] #moon { box-shadow: 0 0 36px #bd2d41a0; }
@@ -877,6 +902,7 @@ body[data-stage="5"] #tarot-ring button:nth-child(3n) img { animation: radial-re
 body[data-stage="5"] #iching-table .coins { top: calc(50% + var(--lunar-disc-width) * .43); }
 body[data-stage="5"] :is(#ritual-paths button, #view .actions button) { font-family: var(--system-font); }
 
+/* Corruption effects and animations */
 #corruption-effects {
   position: fixed;
   inset: 0;
@@ -1046,6 +1072,7 @@ body[data-anomaly="box-possession"] .omikuji-box img { filter: contrast(1.2) sat
 :lang(ja) { font-family: "Noto Serif JP", var(--reading-font); }
 :is(:lang(zh), :lang(zh-Hant)) { font-family: "Noto Serif SC", "Noto Serif JP", var(--reading-font); }
 
+/* Shared animations */
 @keyframes arrive { from { opacity: .3; transform: translateY(9px); } }
 @keyframes unfold { from { opacity: .3; transform: scaleY(.55); } }
 @keyframes path-orbit { from { --orbit-angle: 0deg; } to { --orbit-angle: 360deg; } }
@@ -1059,6 +1086,7 @@ body[data-anomaly="box-possession"] .omikuji-box img { filter: contrast(1.2) sat
   }
 }
 
+/* Mobile layout */
 @media (max-width: 767px) {
   .masthead {
     gap: .4rem;
@@ -1106,8 +1134,6 @@ body[data-anomaly="box-possession"] .omikuji-box img { filter: contrast(1.2) sat
     font-size: .95rem;
     letter-spacing: .07em;
   }
-  #signal { min-height: 0; }
-  #signal:empty { display: none; }
   #view {
     margin-top: .65rem;
     overflow-wrap: anywhere;
@@ -1156,14 +1182,15 @@ body[data-anomaly="box-possession"] .omikuji-box img { filter: contrast(1.2) sat
   .fortune-details dl { grid-template-columns: 1fr; }
 }
 
+/* Small-screen adjustments */
 @media (max-width: 379px) {
-  #subtitle { display: none; }
   .masthead .wordmark { letter-spacing: .025em; }
   #ritual-paths button { gap: 0; }
   #tarot-spread:not([hidden]) { width: 86%; }
   .tarot-position { font-size: .82rem; }
 }
 
+/* Touch controls */
 @media (pointer: coarse) {
   #ritual-paths { animation-duration: 100s; }
   #tarot-ring { animation-duration: 125s; }
@@ -1171,6 +1198,7 @@ body[data-anomaly="box-possession"] .omikuji-box img { filter: contrast(1.2) sat
   :is(#ritual-paths button, #tarot-ring button, #tarot-draw, .iching-coin, .omikuji-draw) { touch-action: manipulation; }
 }
 
+/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation: none !important;

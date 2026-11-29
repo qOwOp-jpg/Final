@@ -1,3 +1,4 @@
+// Seven fortune classifications
 export const categories = [
   ['大凶', 'Great Misfortune'], ['凶', 'Misfortune'], ['末凶', 'Minor Misfortune'],
   ['平', 'Neutral'], ['微吉', 'Minor Fortune'], ['吉', 'Good Fortune'], ['大吉', 'Great Fortune'],
@@ -37,6 +38,7 @@ export const fates = entries.map(([score, theme, meaning, poem, verse, tarotMoti
   final: 'You did not discover your fate. It was assigned to you.',
 }));
 
+// Oracle dialogue by narrative stage
 export const stages = [
   '', 'Your fate has been written.', 'Your fate was written long ago.',
   'Your fate cannot be rewritten.', 'Your fate does not require your consent.',

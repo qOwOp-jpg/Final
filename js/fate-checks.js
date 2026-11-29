@@ -9,6 +9,7 @@ function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
+// Validate the symbolic result for each ritual
 function validate(result, day, fate) {
   const { method, symbolicResult: symbol } = result;
   const context = `${method} / ${day.fateTheme}`;
@@ -38,6 +39,7 @@ function validate(result, day, fate) {
   }
 }
 
+// Check score boundaries, repeatability, and reset
 export function runConsistencyChecks() {
   const boundaries = [[-30, -3], [-26, -3], [-25, -2], [-15, -1], [-5, 0], [5, 1], [15, 2], [25, 3], [30, 3]];
   for (const [tenths, score] of boundaries) assert(classifyScore(tenths) === score, `Threshold ${tenths}`);

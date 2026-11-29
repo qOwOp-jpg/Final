@@ -1,3 +1,4 @@
+// Seeded randomness and deterministic selection
 export function hash(text) {
   let value = 2166136261;
   for (const char of text) value = Math.imul(value ^ char.charCodeAt(0), 16777619);
@@ -26,6 +27,7 @@ export function classifyScore(tenths) {
   return Math.floor((tenths + 5) / 10);
 }
 
+// Check that a reading matches the daily anchor
 export function compatibleResult(result, day) {
   return result.fateScore === day.fateScore && result.fateTheme === day.fateTheme;
 }

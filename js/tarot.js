@@ -1,6 +1,7 @@
 import { arcana } from './tarot-data.js';
 import { choose, classifyScore } from './fate-logic.js';
 
+// Card art and spread positions
 const backImage = 'assets/img/card-back.png';
 const positions = ['Past', 'Present', 'Future'];
 const positionReadings = [
@@ -17,6 +18,7 @@ const deck = arcana.map(([name, upright, reversed, uprightScore, reversedScore],
   };
 });
 
+// Build and score possible card spreads
 const orientations = deck.flatMap(card => [
   { ...card, flipped: false, score: card.uprightScore },
   { ...card, flipped: true, score: card.reversedScore },
@@ -38,6 +40,7 @@ for (const past of orientations) {
   }
 }
 
+// Choose a spread that matches the daily fate
 const thematicSpreads = new Map();
 export function prepareTarot(fate, random) {
   if (!thematicSpreads.has(fate.id)) {
@@ -59,6 +62,7 @@ export function prepareTarot(fate, random) {
   };
 }
 
+// Track the deck and drawn cards
 export function createTarot(result) {
   return { backs: deck.map(({ number }) => number), cards: [], result };
 }
@@ -72,6 +76,7 @@ export function drawTarot(ritual, back) {
   return drawn;
 }
 
+// Render the orbit and spread slots
 export function renderTarotTable(table, spread, ritual, stage = 0) {
   const ring = table.querySelector('#tarot-ring');
   ring.innerHTML = ritual.backs.map((back, index, backs) => {
@@ -89,13 +94,14 @@ export function renderTarotTable(table, spread, ritual, stage = 0) {
   spread.querySelector('#tarot-draw').hidden = ritual.cards.length === positions.length;
   spread.querySelector('#tarot-slots').innerHTML = positions.map((position, index) => {
     const card = ritual.cards[index];
-    return `<div><span class="tarot-position">${stage >= 5 ? 'FATE' : position}</span><div class="tarot-slot" data-slot="${index}">
+    return `<div role="group" aria-label="${position}"><span class="tarot-position" aria-hidden="true">${stage >= 5 ? 'FATE' : position}</span><div class="tarot-slot" data-slot="${index}">
       ${card ? `<img src="${card.image}" class="${card.flipped ? 'reversed' : ''}"
         alt="${card.name}, ${card.flipped ? 'reversed' : 'upright'}">` : ''}
       </div></div>`;
   }).join('');
 }
 
+// Animate a card from the orbit to its slot
 export function captureTarotCard(button) {
   const bounds = button.getBoundingClientRect();
   const style = getComputedStyle(button);
@@ -114,7 +120,7 @@ export function captureTarotCard(button) {
   };
 }
 
-export function animateTarotDraw(source, slot) {
+export function animateTarotDraw(source, slot, signal) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !slot.animate) return;
   const destination = slot.getBoundingClientRect();
   if (!destination.width || !source.width) return;
@@ -129,25 +135,38 @@ export function animateTarotDraw(source, slot) {
     width: `${destination.width}px`, height: `${destination.height}px`,
   });
   document.body.append(traveler);
-  slot.querySelector('img')?.animate([{ transform: 'perspective(500px) rotateY(-90deg)' },
+  const reveal = slot.querySelector('img')?.animate([{ transform: 'perspective(500px) rotateY(-90deg)' },
   { transform: 'perspective(500px) rotateY(0deg)' }], {
     delay: 440, duration: 170, fill: 'backwards',
   });
-  back.animate([
+  const flip = back.animate([
     { transform: `rotate(${source.rotation}deg)` },
     { transform: 'rotate(0deg)', offset: .7 },
     { transform: 'rotateY(90deg)' },
   ], { duration: 440, fill: 'forwards', easing: 'ease-out' });
-  return traveler.animate([
+  const travel = traveler.animate([
     {
       transform: `translate(${source.x - destination.left - destination.width / 2}px, ${source.y - destination.top - destination.height / 2}px)
         scale(${source.width / destination.width}, ${source.height / destination.height})`
     },
     { transform: 'translate(0, 0) scale(1)', offset: .72 },
     { transform: 'translate(0, 0) scale(1)', opacity: 0 },
-  ], { duration: 610, easing: 'ease-out' }).finished.then(() => traveler.remove(), () => traveler.remove());
+  ], { duration: 610, easing: 'ease-out' });
+  function cancel() {
+    reveal?.cancel();
+    flip.cancel();
+    travel.cancel();
+    traveler.remove();
+  }
+  function cleanup() {
+    signal?.removeEventListener('abort', cancel);
+    traveler.remove();
+  }
+  signal?.addEventListener('abort', cancel, { once: true });
+  return travel.finished.then(cleanup, cleanup);
 }
 
+// Write the interpretation for each card
 export function tarotReading(cards, interpretation) {
   return `<p>${interpretation}</p>
     <dl class="tarot-meanings">${cards.map((card, index) => {

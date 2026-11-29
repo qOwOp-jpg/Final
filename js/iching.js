@@ -86,6 +86,7 @@ const meanings = [
   'Small steps are enough for now.', 'Completion calls for care to keep things steady.',
   'The crossing is close, but its outcome remains uncertain.',
 ];
+// Build the hexagram catalog
 export const hexagrams = names.map((name, index) => {
   const id = index + 1;
   const upper = numbers.findIndex(row => row.includes(id));
@@ -104,6 +105,7 @@ export function hexagramName(number) {
   return `${number} · <span lang="zh-Hant">${chineseName}</span> ${englishName}`;
 }
 
+// Identify and score original and changing lines
 export function identifyHexagram(lines, transformed = false) {
   const pattern = lines.map(line => Number(line === 7 || (transformed ? line === 6 : line === 9))).join('');
   return numbers[bits.indexOf(pattern.slice(3))][bits.indexOf(pattern.slice(0, 3))];
@@ -116,6 +118,7 @@ export function hexagramTenths(original, transformed) {
     : original.baseScore * 10;
 }
 
+// Choose hexagrams that match the daily fate
 export function prepareIChing(fate, random) {
   const thematic = hexagrams.filter(item => item.compatibleThemes.includes(fate.theme));
   const candidates = thematic.flatMap(original => thematic.map(target => {
@@ -135,6 +138,7 @@ export function prepareIChing(fate, random) {
   };
 }
 
+// Translate line values into coin faces
 export function coinFaces(line, offset) {
   return Array.from({ length: 3 }, (_, index) => ((index + offset) % 3 < line - 6 ? 3 : 2));
 }
@@ -143,6 +147,7 @@ const flipDuration = 520;
 const flipStagger = 55;
 export const coinCastDuration = flipDuration + 2 * flipStagger;
 
+// Render the hexagram and animated coins
 export function renderIChingTable(table, ritual) {
   const { lines, cast, faces, nextFaces, complete } = ritual;
   const casting = Boolean(nextFaces);
