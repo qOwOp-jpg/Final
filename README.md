@@ -2,11 +2,15 @@
 
 *The Oracle Is Lying* is an interactive fiction website that first appears as **The Lunar Oracle**. Visitors can choose between three divination rituals, but all three draw from the same fortune assigned for that day. As visitors keep asking for answers, the moon and the interface start to change.
 
+<<<<<<< HEAD
 ## How it works
 
 - **Tarot** — Draw three cards for the past, present, and future.
 - **I Ching** — Cast three coins six times to build a hexagram.
 - **Omikuji** — Shake a fortune box and draw a numbered slip.
+=======
+The red reset button is available on the regular page for testing. Open `/?debug=true` to override the date, score, theme, corruption stage, or moon phase, or to open a ritual directly. The debug panel shows the active result and compares all three methods, including Tarot orientation scores, original and transformed hexagrams, preset coin totals, and the Omikuji slip. **Run fate consistency tests** checks all seven scores and their themes. Overrides use a temporary session. Daily progress is stored in the current browser profile.
+>>>>>>> 19726b80783818d5e5692064e6cb09e7b93d1cb4
 
 The site saves the daily fortune and reading progress in the browser. Repeated readings uncover new dialogue, visual changes, and a hidden ending. A new local date starts a new fortune.
 
