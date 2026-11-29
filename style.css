@@ -903,6 +903,23 @@ body[data-stage="5"] #iching-table .coins { top: calc(50% + var(--lunar-disc-wid
 body[data-stage="5"] :is(#ritual-paths button, #view .actions button) { font-family: var(--system-font); }
 
 /* Corruption effects and animations */
+.garbled-word {
+  position: relative;
+  display: inline-block;
+  cursor: help;
+}
+.garbled-word > :first-child { opacity: 0; }
+.garbled-glyphs {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--gold);
+  font-family: var(--system-font);
+  pointer-events: none;
+}
+.garbled-word:is(:hover, :focus) > :first-child { opacity: 1; }
+.garbled-word:is(:hover, :focus) > .garbled-glyphs { opacity: 0; }
+
 #corruption-effects {
   position: fixed;
   inset: 0;

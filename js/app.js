@@ -127,6 +127,33 @@ function refreshDay() {
   return true;
 }
 
+// Scramble a few words in the oracle's late-stage dialogue.
+function garbleText(element) {
+  if (!element || day.corruptionLevel < 3) return;
+  const parts = element.textContent.split(/([a-z]{4,})/i);
+  const candidates = parts.filter((_, index) => index % 2);
+  if (!candidates.length) return;
+  const selected = new Set([Math.floor(Math.random() * candidates.length) * 2 + 1]);
+  if (candidates.length > 3) selected.add(Math.floor(Math.random() * candidates.length) * 2 + 1);
+  const glyphs = '#%&?+~=';
+
+  element.replaceChildren(...parts.map((part, index) => {
+    if (!selected.has(index)) return part;
+    const word = document.createElement('span');
+    word.className = 'garbled-word';
+    word.tabIndex = 0;
+    const clear = document.createElement('span');
+    clear.textContent = part;
+    const garbled = document.createElement('span');
+    garbled.className = 'garbled-glyphs';
+    garbled.setAttribute('aria-hidden', 'true');
+    garbled.textContent = part.replace(/./g, () => glyphs[Math.floor(Math.random() * glyphs.length)]);
+    word.append(clear, garbled);
+    word.addEventListener('click', () => word.focus());
+    return word;
+  }));
+}
+
 // Update the title, guidance, and moon
 function updateAtmosphere() {
   const stage = day.corruptionLevel;
@@ -139,6 +166,7 @@ function updateAtmosphere() {
   guidance.hidden = scene !== 'home';
   guidance.textContent = stage <= 1 && profile.hasWitnessedTruth
     ? 'Welcome back. The moon remembers.' : lunarGuidance[stage] ?? '';
+  if (!guidance.hidden) garbleText(guidance);
   document.querySelector('#signal').textContent = stage === 5 ? 'Touch the moon.' : '';
   audio.textContent = profile.sound ? 'Sound on' : 'Sound off';
   audio.setAttribute('aria-pressed', profile.sound);
@@ -309,6 +337,7 @@ function render() {
   const returnLabel = day.corruptionLevel >= 5 ? 'FATE' : day.corruptionLevel === 4 ? 'Ask again' : 'Return';
   const nav = `<button data-open="home">${returnLabel}</button>`;
   view.innerHTML = `<h2>${name}</h2>${content}<div class="actions">${nav}</div>`;
+  garbleText(view.querySelector('.oracle-response'));
 }
 
 // Build reading results and interpretations
