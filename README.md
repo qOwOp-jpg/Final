@@ -2,8 +2,6 @@
 
 Three Rituals, One Fate. A browser-based interactive fiction prototype built with HTML, CSS, and JavaScript modules.
 
-Run `python -m http.server 8000` from this directory and visit `http://localhost:8000/`. The directory can also be served as a static GitHub Pages site.
-
 The red reset button is available on the regular page for testing. Open `/?debug=true` to override the date, score, theme, corruption stage, or moon phase, or to open a ritual directly. The debug panel shows the active result and compares all three methods, including Tarot orientation scores, original and transformed hexagrams, preset coin totals, and the Omikuji slip. **Run fate consistency tests** checks all seven scores and their themes. Overrides use a temporary session. Daily progress is stored in the current browser profile.
 
 The browser hashes its anonymous ID with the local date and uses the seeded result to lock one score, theme, and statement for that day. Each ritual also repeats its own first result throughout that day. Completed readings share one history and corruption counter. The reset clears progress and keeps that day's locked results. Profiles from the earlier prototype keep their anonymous ID and audio preference when migrating to the scored system.
