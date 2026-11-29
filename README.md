@@ -8,7 +8,7 @@
 - **I Ching** — Cast three coins six times to build a hexagram.
 - **Omikuji** — Shake a fortune box and draw a numbered slip.
 
-The site saves the daily fortune and reading progress in the browser. Repeated readings uncover new dialogue, visual changes, and a hidden ending. A new local date starts a new fortune.thi
+The site saves the daily fortune and reading progress in the browser. Repeated readings uncover new dialogue, visual changes, and a hidden ending. A new local date starts a new fortune
 
 ## Assignment features
 
@@ -21,8 +21,6 @@ The site saves the daily fortune and reading progress in the browser. Repeated r
 | Responsive layout                                         | Adaptive orbits, touch controls, and alternate card selection on mobile.                      |
 
 The site supports reduced motion, adjustable sound, and a skippable ending animation. Open **Credits and accessibility** on [the site](index.html) for sources and licenses.
-
-For testing, unlock **Reset progress** through the wordmark or add `?debug=true` to the page URL to reset progress, preview narrative states, and run fate consistency checks.
 
 *The moon remembers the old code for infinite lives.*
 
